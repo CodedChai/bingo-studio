@@ -10,14 +10,14 @@ import {
 test("offers four approved themes without removing the original colors", () => {
   assert.deepEqual(
     artThemeOptions.map((x) => x.id),
-    ["neon", "manga", "afterhours", "blueprint", "bubblegum", "space", "diner", "pixel", "beach", "spooky", "western", "sweater"],
+    ["neon", "manga", "afterhours", "blueprint", "bubblegum", "space", "diner", "pixel", "beach", "spooky", "western", "sweater", "torii", "deepsea", "crayon", "casino"],
   );
   assert.deepEqual(
     artThemeOptions.map((x) => x.name),
-    ["Neon Arcade", "Manga Club", "After Hours", "Blueprint", "Bubblegum Pop", "Space Cadet", "Jukebox Diner", "Pixel Quest", "Beach Day", "Spooky Season", "Wild West", "Cozy Sweater"],
+    ["Neon Arcade", "Manga Club", "After Hours", "Blueprint", "Bubblegum Pop", "Space Cadet", "Jukebox Diner", "Pixel Quest", "Beach Day", "Spooky Season", "Wild West", "Cozy Sweater", "Torii Twilight", "Deep Sea Dive", "Crayon Doodle", "High Roller"],
   );
-  assert.equal(themeOptions.length, 15);
-  assert.equal(new Set(themeOptions.map((x) => x.id)).size, 15);
+  assert.equal(themeOptions.length, 19);
+  assert.equal(new Set(themeOptions.map((x) => x.id)).size, 19);
   for (const id of ["ink", "sea", "rose"])
     assert.ok(themeOptions.some((x) => x.id === id));
   for (const theme of artThemeOptions)

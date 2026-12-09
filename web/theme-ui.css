@@ -165,7 +165,11 @@
 #card.theme-diner #card-title,
 #card.theme-pixel #card-title,
 #card.theme-beach #card-title,
-#card.theme-sweater #card-title {
+#card.theme-sweater #card-title,
+#card.theme-torii #card-title,
+#card.theme-deepsea #card-title,
+#card.theme-crayon #card-title,
+#card.theme-casino #card-title {
   font-family: "Bingo Display", Arial, sans-serif;
   font-weight: 900;
   text-align: left;
@@ -287,6 +291,18 @@
 }
 .swatch-sweater {
   background-image: url("./theme-thumbnails/sweater.webp");
+}
+.swatch-torii {
+  background-image: url("./theme-thumbnails/torii.webp");
+}
+.swatch-deepsea {
+  background-image: url("./theme-thumbnails/deepsea.webp");
+}
+.swatch-crayon {
+  background-image: url("./theme-thumbnails/crayon.webp");
+}
+.swatch-casino {
+  background-image: url("./theme-thumbnails/casino.webp");
 }
 #theme-dialog {
   width: 760px;

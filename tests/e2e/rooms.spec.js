@@ -157,7 +157,7 @@ test('redo stays isolated across a real room and respects Ready and live locks',
 test('standalone remains guest-first, renders every theme, and exports real PNG/native PDFs',async({guests},info)=>{
   const g=await guests();await prepare(g,'Standalone');
   await expect(g.page.locator('#room-shell')).toBeHidden();
-  for(const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel','beach','spooky','western','sweater']){
+  for(const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel','beach','spooky','western','sweater','torii','deepsea','crayon','casino']){
     await g.page.locator('#theme-open').click();await g.page.locator(`#theme-dialog button[data-theme="${theme}"]`).click();
     await expect(g.page.locator('#theme-dialog')).not.toBeVisible();
     await expect(g.page.locator('#grid textarea')).toHaveCount(9);

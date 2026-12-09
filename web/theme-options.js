@@ -116,6 +116,38 @@ export const themeOptions = Object.freeze([
     art: true,
     thumbnail: "./theme-thumbnails/sweater.webp",
   },
+  {
+    id: "torii",
+    name: "Torii Twilight",
+    description: "Shrine gate. Sunset over Fuji.",
+    color: "#d6342c",
+    art: true,
+    thumbnail: "./theme-thumbnails/torii.webp",
+  },
+  {
+    id: "deepsea",
+    name: "Deep Sea Dive",
+    description: "Portholes, bubbles, jellyfish.",
+    color: "#0a4f7f",
+    art: true,
+    thumbnail: "./theme-thumbnails/deepsea.webp",
+  },
+  {
+    id: "crayon",
+    name: "Crayon Doodle",
+    description: "Wobbly lines. Bright crayons.",
+    color: "#2b6fd6",
+    art: true,
+    thumbnail: "./theme-thumbnails/crayon.webp",
+  },
+  {
+    id: "casino",
+    name: "High Roller",
+    description: "Felt, chips, and playing cards.",
+    color: "#14633d",
+    art: true,
+    thumbnail: "./theme-thumbnails/casino.webp",
+  },
 ]);
 export const artThemeOptions = Object.freeze(themeOptions.filter((t) => t.art));
 export function getThemeOption(id) {

@@ -15,6 +15,10 @@ export const THEME_IDS = Object.freeze([
   "spooky",
   "western",
   "sweater",
+  "torii",
+  "deepsea",
+  "crayon",
+  "casino",
 ]);
 const SIZES = new Set([3, 4, 5]);
 const cut = (value, length) =>
