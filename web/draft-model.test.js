@@ -18,7 +18,7 @@ test("network drafts reject overflow, mismatches, and invalid types without trun
   ])
     assert.throws(() => validateDraft(bad, 3, false));
   assert.throws(() => validateDraft(d, 5, false));
-  assert.equal(THEME_IDS.length, 11);
+  assert.equal(THEME_IDS.length, 15);
   for (const theme of THEME_IDS)
     assert.equal(validateDraft({ ...d, theme }, 3, false).theme, theme);
   assert.equal(

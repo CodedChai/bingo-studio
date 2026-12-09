@@ -45,6 +45,10 @@ export const STATIC_FILES = Object.freeze([
   "theme-thumbnails/diner.webp",
   "theme-thumbnails/pixel.webp",
   "theme-art-extra.js",
+  "theme-thumbnails/beach.webp",
+  "theme-thumbnails/spooky.webp",
+  "theme-thumbnails/western.webp",
+  "theme-thumbnails/sweater.webp",
   "theme-art-shapes.js",
 ]);
 

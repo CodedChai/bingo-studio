@@ -43,7 +43,7 @@ test('Neon 5×5 keeps unexpected intact in the actual outlined square text', () 
   assert.ok(lines.includes('unexpected'), `unexpected must occupy one intact line: ${lines}`);
 });
 test('poster square lines shrink to preserve complete words, even 200-code-point tokens', () => {
-  for (const theme of ['neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel']) for (const size of [3,4,5]) {
+  for (const theme of ['neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel', 'beach','spooky','western','sweater']) for (const size of [3,4,5]) {
     for (const value of ['An unexpected crossover', 'W'.repeat(200), '😀'.repeat(200),
       'Before '+ 'W'.repeat(150) +' after', '東京👩‍🚀 & <tag> "quoted" café', 'word '.repeat(40)]) {
       const { block, lines } = cellLines(core.cardSVG({theme,size,cells:[value]}), value);
@@ -55,7 +55,7 @@ test('poster square lines shrink to preserve complete words, even 200-code-point
   }
 });
 
-const themes = ['neon', 'manga', 'afterhours', 'blueprint', 'bubblegum','space','diner','pixel'];
+const themes = ['neon', 'manga', 'afterhours', 'blueprint', 'bubblegum','space','diner','pixel', 'beach','spooky','western','sweater'];
 test('approved themes persist alongside all original themes without changing defaults', () => {
   for (const theme of [...themes, 'ink', 'sea', 'rose']) {
     const value = core.parseDraft(JSON.stringify({ theme, title: 'My predictions', cells: ['A'] }));
@@ -85,7 +85,7 @@ test('layout accepts serialized drafts; XML-only control content still produces 
   }
 });
 test('each approved theme is a distinct self-contained vector composition', () => {
-  const signatures = { neon: /neon-glow/, manga: /manga-halftone/, afterhours: /afterhours-sunset/, blueprint: /blueprint-paper/, bubblegum: /bubblegum-dots/, space: /space-nebula/, diner: /diner-checker/, pixel: /pixel-sky/ };
+  const signatures = { neon: /neon-glow/, manga: /manga-halftone/, afterhours: /afterhours-sunset/, blueprint: /blueprint-paper/, bubblegum: /bubblegum-dots/, space: /space-nebula/, diner: /diner-checker/, pixel: /pixel-sky/, beach: /beach-sky/, spooky: /spooky-night/, western: /western-paper/, sweater: /sweater-knit/ };
   for (const theme of themes) {
     const svg = core.cardSVG({theme, title: 'Showcase Bingo', cells: ['A surprise sequel']});
     assert.match(svg, signatures[theme]);

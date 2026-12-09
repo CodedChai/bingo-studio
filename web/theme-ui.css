@@ -152,7 +152,8 @@
   --edit-font: "Bingo Sans";
 }
 #card.theme-neon #card-title,
-#card.theme-bubblegum #card-title {
+#card.theme-bubblegum #card-title,
+#card.theme-spooky #card-title {
   font-family: "Bingo Arcade", Arial, sans-serif;
   font-weight: 900;
   font-style: italic;
@@ -162,7 +163,9 @@
 #card.theme-blueprint #card-title,
 #card.theme-space #card-title,
 #card.theme-diner #card-title,
-#card.theme-pixel #card-title {
+#card.theme-pixel #card-title,
+#card.theme-beach #card-title,
+#card.theme-sweater #card-title {
   font-family: "Bingo Display", Arial, sans-serif;
   font-weight: 900;
   text-align: left;
@@ -176,6 +179,11 @@
 #card.theme-afterhours #card-title:focus {
   color: #fff0d8;
   background: #3e203c;
+}
+#card.theme-western #card-title {
+  font-family: "Bingo Serif", Georgia, serif;
+  font-weight: 700;
+  text-align: left;
 }
 .theme-trigger {
   width: 100%;
@@ -267,6 +275,18 @@
 }
 .swatch-pixel {
   background-image: url("./theme-thumbnails/pixel.webp");
+}
+.swatch-beach {
+  background-image: url("./theme-thumbnails/beach.webp");
+}
+.swatch-spooky {
+  background-image: url("./theme-thumbnails/spooky.webp");
+}
+.swatch-western {
+  background-image: url("./theme-thumbnails/western.webp");
+}
+.swatch-sweater {
+  background-image: url("./theme-thumbnails/sweater.webp");
 }
 #theme-dialog {
   width: 760px;

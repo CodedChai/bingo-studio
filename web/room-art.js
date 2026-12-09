@@ -23,7 +23,7 @@ export function markedCardSVG(card,{prefix='room-card'}={}) {
   const draft=parseDraft(display), boxes=markGeometry(draft,card.marks),winning=new Set((card.winningLines || []).flat());
   // The dark cell backgrounds need the concept's pale-gold ink; the other
   // themes have light cells, including Afterhours' cream squares.
-  const dark=draft.theme==='neon' || draft.theme==='blueprint' || draft.theme==='space';
+  const dark=draft.theme==='neon' || draft.theme==='blueprint' || draft.theme==='space' || draft.theme==='spooky';
   const tint=dark?'#f9d56b':'#9b582d', ink=dark?'#ffe99b':'#714020';
   // Keep the stamp in the upper corner and the winning accent in the lower
   // margin; neither uses an opaque backing over prediction text.

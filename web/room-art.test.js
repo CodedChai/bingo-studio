@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { markedCardSVG, markGeometry, namespaceSVG } from './room-art.js';
 import { cardSVG, getCardLayout } from './core.js';
-for (const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel']) for(const size of [3,4,5]) {
+for (const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel','beach','spooky','western','sweater']) for(const size of [3,4,5]) {
   test(`marked ${theme} ${size} artwork uses real layout, static outlines, safe isolated ids`,()=>{
     const draft={title:'<script>alert("x")</script>',size,theme,free:true,cells:Array(size*size).fill('a < b & "yes"')};
     const marks=Array(size*size).fill(true), svg=markedCardSVG({draft,marks,winningLines:[[0,1,2]]},{prefix:`card-${theme}-${size}`});
@@ -13,7 +13,7 @@ for (const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint',
     for(const ref of svg.matchAll(/(?:href="#|url\(#)([^)" ]+)/g)) assert.ok(svg.includes(`id="${ref[1]}"`),ref[1]);
   });
 }
-for (const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel']) for (const size of [3,4,5]) {
+for (const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint','bubblegum','space','diner','pixel','beach','spooky','western','sweater']) for (const size of [3,4,5]) {
   test(`style B stamp and supplied winning accent fit ${theme} ${size} cells`,()=>{
     const draft={size,theme,free:false,cells:Array(size*size).fill('Long prediction 🐈 & <friends>')};
     const marks=Array(size*size).fill(false); marks[0]=marks[1]=true;
@@ -27,8 +27,8 @@ for (const theme of ['ink','sea','rose','neon','manga','afterhours','blueprint',
       assert.match(body,/<rect [^>]*fill-opacity="0\.1"/);
       assert.match(body,/<circle [^>]*fill="none"/);
       assert.match(body,/<path [^>]*stroke-linecap="round"/);
-      assert.ok(body.includes(`fill="${['neon','blueprint','space'].includes(theme)?'#f9d56b':'#9b582d'}"`));
-      assert.ok(body.includes(`stroke="${['neon','blueprint','space'].includes(theme)?'#ffe99b':'#714020'}"`));
+      assert.ok(body.includes(`fill="${['neon','blueprint','space','spooky'].includes(theme)?'#f9d56b':'#9b582d'}"`));
+      assert.ok(body.includes(`stroke="${['neon','blueprint','space','spooky'].includes(theme)?'#ffe99b':'#714020'}"`));
       assert.doesNotMatch(body,/#257351/);
       const circle=body.match(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/);
       assert.ok(circle); const [,cx,cy,r]=circle.map(Number);

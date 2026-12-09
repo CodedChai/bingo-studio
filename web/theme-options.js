@@ -84,6 +84,38 @@ export const themeOptions = Object.freeze([
     art: true,
     thumbnail: "./theme-thumbnails/pixel.webp",
   },
+  {
+    id: "beach",
+    name: "Beach Day",
+    description: "Sun, surf, and sand.",
+    color: "#4cc9ea",
+    art: true,
+    thumbnail: "./theme-thumbnails/beach.webp",
+  },
+  {
+    id: "spooky",
+    name: "Spooky Season",
+    description: "Moonlit and a little haunted.",
+    color: "#ff8a1f",
+    art: true,
+    thumbnail: "./theme-thumbnails/spooky.webp",
+  },
+  {
+    id: "western",
+    name: "Wild West",
+    description: "Wanted: bold predictions.",
+    color: "#a3281a",
+    art: true,
+    thumbnail: "./theme-thumbnails/western.webp",
+  },
+  {
+    id: "sweater",
+    name: "Cozy Sweater",
+    description: "Knit, tinsel, and gift tags.",
+    color: "#c8323c",
+    art: true,
+    thumbnail: "./theme-thumbnails/sweater.webp",
+  },
 ]);
 export const artThemeOptions = Object.freeze(themeOptions.filter((t) => t.art));
 export function getThemeOption(id) {
