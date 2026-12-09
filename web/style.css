@@ -5,6 +5,9 @@
   *::after {
     box-sizing: border-box;
   }
+  html {
+    scrollbar-gutter: stable;
+  }
   body,
   h1,
   h2,
