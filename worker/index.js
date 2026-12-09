@@ -18,6 +18,8 @@ import {
   MAX_BYTES,
 } from "./http.js";
 const SESSION_AGE = 90 * 24 * 60 * 60;
+// Rooms expire after 30 days without a create, join, recovery, live connection or applied command.
+export const INACTIVITY_MS = 30 * 24 * 60 * 60 * 1000;
 function token() {
   const b = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...b))
@@ -67,7 +69,26 @@ export class BingoRoom extends DurableObject {
     const row = this.ctx.storage.sql
       .exec("SELECT data FROM room_state WHERE singleton = 1")
       .toArray()[0];
-    return row ? JSON.parse(row.data) : null;
+    const s = row ? JSON.parse(row.data) : null;
+    // Lazy check covers a delayed alarm: an expired room is retired before use.
+    if (s && !s.deleted && s.room?.expiresAt <= Date.now()) return this.expire(s);
+    return s;
+  }
+  // Same tombstone as a host deletion so the retired code cannot be reused.
+  expire(s) {
+    const tomb = { deleted: true, code: s.room.code };
+    this.persist(tomb);
+    this.deleted();
+    return tomb;
+  }
+  touch(s) {
+    s.room.expiresAt = Date.now() + INACTIVITY_MS;
+    this.ctx.storage.setAlarm(s.room.expiresAt);
+  }
+  async alarm() {
+    const s = this.load();
+    if (s && !s.deleted && s.room.expiresAt > Date.now())
+      this.ctx.storage.setAlarm(s.room.expiresAt);
   }
   // Keep room data, hashed access proofs, and bounded receipts in one atomic row.
   // No schema is created until a validated, explicit create operation succeeds.
@@ -198,6 +219,7 @@ export class BingoRoom extends DurableObject {
           expires: Date.now() + SESSION_AGE * 1000,
         };
         s.recoveries[rh] = id;
+        this.touch(s);
         this.persist(s);
         return json({ snapshot: this.view(s, id), recoveryToken }, 201, {
           "Set-Cookie": cookie(request, this.env, s.room.code, sessionToken),
@@ -242,6 +264,7 @@ export class BingoRoom extends DurableObject {
           "Recovery link is invalid or revoked.",
         );
         this.addSession(s, h, id);
+        this.touch(s);
         this.persist(s);
         return json({ snapshot: this.view(s, id) }, 200, {
           "Set-Cookie": cookie(request, this.env, code, sessionToken),
@@ -263,6 +286,7 @@ export class BingoRoom extends DurableObject {
         joinRoom(s, input, id);
         this.addSession(s, h, id);
         s.recoveries[rh] = id;
+        this.touch(s);
         this.persist(s);
         this.broadcast(s);
         return json({ snapshot: this.view(s, id), recoveryToken }, 200, {
@@ -295,6 +319,8 @@ export class BingoRoom extends DurableObject {
           server = pair[1];
         this.ctx.acceptWebSocket(server);
         server.serializeAttachment({ hash: sh, playerId: actor.playerId });
+        this.touch(s);
+        this.persist(s);
         this.broadcast(s);
         return new Response(null, {
           status: 101,
@@ -318,6 +344,7 @@ export class BingoRoom extends DurableObject {
           return json({ snapshot: last });
         }
         if (!result.duplicate) {
+          this.touch(s);
           this.persist(s);
           this.broadcast(s, result.achievement);
         }
@@ -403,7 +430,10 @@ export class BingoRoom extends DurableObject {
         return;
       }
       // The storage output gate holds the ack until the SQL write is durable.
-      if (!result.duplicate) this.persist(s);
+      if (!result.duplicate) {
+        this.touch(s);
+        this.persist(s);
+      }
       ws.send(
         JSON.stringify({
           type: "ack",

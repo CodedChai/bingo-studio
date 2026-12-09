@@ -1265,3 +1265,34 @@ it('redacts lobby HTTP, socket updates, acknowledgements and conflict snapshots 
   await act(a,'set_phase',{phase:'live'}); expect(JSON.stringify((await reveal).snapshot)).toContain('unique private prediction');
   ws.close();
 });
+
+it('expires rooms after 30 days of inactivity, keeps active rooms, and retires the code', async () => {
+  const a = await create();
+  expect(a.snapshot.room.expiresAt).toBeGreaterThan(Date.now() + 29 * 86400000);
+  const stub = env.ROOMS.get(env.ROOMS.idFromName(a.code));
+  const age = ms => runInDurableObject(stub, async (inst, state) => {
+    const s = inst.load(); s.room.expiresAt = Date.now() + ms; inst.persist(s);
+    await state.storage.setAlarm(s.room.expiresAt);
+  });
+  // Activity before the deadline pushes it out again.
+  await age(60000);
+  await act(a, 'change_theme', { theme: 'neon', expectedCardRevision: 0 });
+  const refreshed = (await (await request('/' + a.code, 'GET', undefined, a.cookie)).json()).snapshot;
+  expect(refreshed.room.expiresAt).toBeGreaterThan(Date.now() + 29 * 86400000);
+  // An alarm that fires early reschedules instead of deleting.
+  await runInDurableObject(stub, inst => inst.alarm());
+  expect((await request('/' + a.code, 'GET', undefined, a.cookie)).status).toBe(200);
+  // Past the deadline: cards and access are gone and the code stays retired.
+  await age(-1000);
+  await runInDurableObject(stub, inst => inst.alarm());
+  expect((await request('/' + a.code, 'GET', undefined, a.cookie)).status).toBe(404);
+  const again = await request('', 'POST', { code: a.code, name: 'Party', playerName: 'Eve', size: 3, free: true, draft });
+  expect(again.status).toBe(409);
+});
+
+it('retires an expired room on first access even if the alarm is late', async () => {
+  const a = await create();
+  const stub = env.ROOMS.get(env.ROOMS.idFromName(a.code));
+  await runInDurableObject(stub, inst => { const s = inst.load(); s.room.expiresAt = Date.now() - 1; inst.persist(s); });
+  expect((await request('/' + a.code + '/info')).status).toBe(404);
+});

@@ -1,7 +1,7 @@
 # Bingo Studio backlog
 
-## Deferred: inactive-room expiration
+Nothing open.
 
-User approved automatic deletion after **30 days of inactivity**, with expiration clearly shown in the room UI. Implement later; do not enable as part of lobby-spoiler work.
+## Done: inactive-room expiration
 
-Before implementation define qualifying activity, preserve active games, and test expiry/recovery boundaries. Delete cards and access using the normal deleted-room tombstone so retired room codes cannot be reused.
+Rooms are deleted after **30 days of inactivity** (`INACTIVITY_MS` in `worker/index.js`). Qualifying activity: create, join, recovery-link sign-in, opening a live connection, and any applied command (including marks). Plain reads and duplicate commands do not count. The deadline is `room.expiresAt`, shown in the room header. A Durable Object alarm and a lazy check on first access both retire the room with the normal deleted-room tombstone, so cards and access are removed and the code cannot be reused. Rooms created before this change get a deadline on their next activity.

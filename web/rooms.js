@@ -97,7 +97,7 @@ export function mountRooms(editor) {
     $('#room-status').textContent=status;editor.status(status);$('#room-retry').hidden=!['offline','http','http-saved','http-saving'].includes(transport);
     $('#room-name').textContent=snapshot.room.name;
     $('#room-code').textContent=`ROOM ${snapshot.room.code} · ${snapshot.room.phase.toUpperCase()}`;
-    $('#room-description').textContent=`${player?.name || 'Guest'} · ${snapshot.room.size} × ${snapshot.room.size}${snapshot.room.free?' · free center':''} · ${snapshot.room.joiningOpen?'Joining open':'Joining closed'}${snapshot.you.role==='spectator'?' · Watching as a spectator':''}`;
+    $('#room-description').textContent=`${player?.name || 'Guest'} · ${snapshot.room.size} × ${snapshot.room.size}${snapshot.room.free?' · free center':''} · ${snapshot.room.joiningOpen?'Joining open':'Joining closed'}${snapshot.you.role==='spectator'?' · Watching as a spectator':''}${snapshot.room.expiresAt?` · Expires ${new Date(snapshot.room.expiresAt).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})} if unused for 30 days`:''}`;
     $('#room-ready').hidden=snapshot.you.role!=='player' || snapshot.room.phase!=='lobby';
     $('#room-ready').textContent=player?.ready?'Edit again':'Ready';$('#room-ready').disabled=!policy().readyAllowed;
     $('#room-mark-undo').disabled=!policy().markable;
