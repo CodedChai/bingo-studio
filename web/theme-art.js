@@ -209,7 +209,7 @@ export function themedCardSVG(state,{marked=false}={}) {
     if(free&&marked) a.push(circle(x+w/2,y+w/2,w*.36,'none',`stroke="${color}" stroke-width="3" opacity=".2"`));
     // Real font metrics, not a character-count approximation. Top index labels
     // stay clear even when 200-character content requires many short lines.
-    a.push(t.block(label,{x:x+22,y:y+45,width:w-44,height:w-82},free?'display':theme==='manga'||theme==='blueprint'?'bold':'sans',color,theme==='manga'?47:46),'</g>');
+    a.push('<g data-cell-label="">',t.block(label,{x:x+22,y:y+45,width:w-44,height:w-82},free?'display':theme==='manga'||theme==='blueprint'?'bold':'sans',color,theme==='manga'?47:46),'</g></g>');
   }
   if(theme==='neon') {
     a.push(line(89,413,382,413,'#c7ff64',5),line(1222,1867,1526,1867,'#ff70cf',5));

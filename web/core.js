@@ -188,6 +188,7 @@ export function cardSVG(value, { marked = false } = {}) {
     const label = free ? "FREE" : state.cells[i];
     if (label.trim())
       svg.push(
+        '<g data-cell-label="">',
         textBlock(
           label,
           left + cell / 2,
@@ -199,6 +200,7 @@ export function cardSVG(value, { marked = false } = {}) {
           free ? 'font-weight="700" letter-spacing="4"' : 'font-weight="600"',
           true,
         ),
+        "</g>",
       );
     svg.push("</g>");
   }

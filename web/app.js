@@ -235,7 +235,19 @@ function paintPreview() {
   Object.assign(grid.style, boxes.grid);
   $("#card-art").replaceChildren(createCardNode("preview"));
   previewStamp = stamp;
+  markEditingArt();
 }
+// The artwork draws every square's text under its transparent textarea. While a
+// square is being typed in, the textarea shows live text, so hide that square's
+// artwork label to avoid two copies overlapping.
+function markEditingArt(active = document.activeElement) {
+  const index = active?.matches?.("#grid textarea") ? active.dataset.index : null;
+  $("#card-art")
+    .querySelectorAll("[data-cell]")
+    .forEach((cell) => cell.classList.toggle("is-editing", cell.dataset.cell === index));
+}
+grid.addEventListener("focusin", (event) => markEditingArt(event.target));
+grid.addEventListener("focusout", (event) => markEditingArt(event.relatedTarget));
 function queuePreview() {
   clearTimeout(previewTimer);
   previewTimer = setTimeout(paintPreview, 100);

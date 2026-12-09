@@ -68,3 +68,14 @@ test('download action retains its clear name after a real image export',async({p
  const download=await event,path=info.outputPath('download-label.png');await download.saveAs(path);const image=await readFile(path);expect([image.readUInt32BE(16),image.readUInt32BE(20)]).toEqual([1600,1900]);
  await expect(page.locator('#download')).toHaveAccessibleName('Download image');await expect(page.locator('#download')).toBeEnabled();
 });
+test('desktop square being typed in hides its artwork label so text is not doubled',async({page})=>{
+ await page.setViewportSize({width:1280,height:1000});await page.goto('/');await page.locator('#card-art svg').waitFor();
+ const input=page.locator('#grid textarea[data-index="3"]'),label=page.locator('#card-art [data-cell="3"] [data-cell-label]');
+ await input.click();await input.pressSequentially('Some kind of title drop');await input.hover();
+ await expect(label).toHaveCount(1);await expect(label).toHaveCSS('visibility','hidden');
+ await expect(page.locator('#card-art [data-cell="4"]')).not.toHaveClass(/is-editing/);
+ await page.locator('#grid textarea[data-index="4"]').focus();
+ await expect(label).toHaveCSS('visibility','visible');
+ await page.locator('#download').focus();
+ await expect(page.locator('#card-art .is-editing')).toHaveCount(0);
+});
