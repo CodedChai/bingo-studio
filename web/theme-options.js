@@ -52,6 +52,38 @@ export const themeOptions = Object.freeze([
     art: true,
     thumbnail: "./theme-thumbnails/blueprint.webp",
   },
+  {
+    id: "bubblegum",
+    name: "Bubblegum Pop",
+    description: "Polka dots. Sticker energy.",
+    color: "#ff5fa2",
+    art: true,
+    thumbnail: "./theme-thumbnails/bubblegum.webp",
+  },
+  {
+    id: "space",
+    name: "Space Cadet",
+    description: "Nebula glow. Launch-day nerves.",
+    color: "#2a1768",
+    art: true,
+    thumbnail: "./theme-thumbnails/space.webp",
+  },
+  {
+    id: "diner",
+    name: "Jukebox Diner",
+    description: "Checkerboard. Order up.",
+    color: "#d62839",
+    art: true,
+    thumbnail: "./theme-thumbnails/diner.webp",
+  },
+  {
+    id: "pixel",
+    name: "Pixel Quest",
+    description: "8-bit sky. Press start.",
+    color: "#4fb3ff",
+    art: true,
+    thumbnail: "./theme-thumbnails/pixel.webp",
+  },
 ]);
 export const artThemeOptions = Object.freeze(themeOptions.filter((t) => t.art));
 export function getThemeOption(id) {

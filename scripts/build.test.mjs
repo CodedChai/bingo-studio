@@ -38,7 +38,7 @@ test("ships all approved theme code, artwork thumbnails, and third-party license
     );
   assert.ok(STATIC_FILES.includes("theme-art.js"));
   assert.ok(STATIC_FILES.includes("theme-font-data.js"));
-  for (const id of ["neon", "manga", "afterhours", "blueprint"])
+  for (const id of ["neon", "manga", "afterhours", "blueprint", "bubblegum", "space", "diner", "pixel"])
     assert.ok(STATIC_FILES.includes(`theme-thumbnails/${id}.webp`));
   assert.ok(STATIC_FILES.some((n) => n.includes("LICENSE")));
   assert.ok(!(await readdir(join(root, "dist"))).includes("private.test.js"));

@@ -10,14 +10,14 @@ import {
 test("offers four approved themes without removing the original colors", () => {
   assert.deepEqual(
     artThemeOptions.map((x) => x.id),
-    ["neon", "manga", "afterhours", "blueprint"],
+    ["neon", "manga", "afterhours", "blueprint", "bubblegum", "space", "diner", "pixel"],
   );
   assert.deepEqual(
     artThemeOptions.map((x) => x.name),
-    ["Neon Arcade", "Manga Club", "After Hours", "Blueprint"],
+    ["Neon Arcade", "Manga Club", "After Hours", "Blueprint", "Bubblegum Pop", "Space Cadet", "Jukebox Diner", "Pixel Quest"],
   );
-  assert.equal(themeOptions.length, 7);
-  assert.equal(new Set(themeOptions.map((x) => x.id)).size, 7);
+  assert.equal(themeOptions.length, 11);
+  assert.equal(new Set(themeOptions.map((x) => x.id)).size, 11);
   for (const id of ["ink", "sea", "rose"])
     assert.ok(themeOptions.some((x) => x.id === id));
   for (const theme of artThemeOptions)

@@ -127,14 +127,42 @@
   --card-ink: #f8f9ff;
   --edit-font: "Bingo Sans";
 }
-#card.theme-neon #card-title {
+#card.theme-bubblegum {
+  --paper: #ff5fa2;
+  --edit-paper: #ffffff;
+  --card-ink: #4a1450;
+  --edit-font: "Bingo Sans";
+}
+#card.theme-space {
+  --paper: #0b1033;
+  --edit-paper: #12174f;
+  --card-ink: #f1f5ff;
+  --edit-font: "Bingo Sans";
+}
+#card.theme-diner {
+  --paper: #2bb3a3;
+  --edit-paper: #fff6e0;
+  --card-ink: #3a1d1d;
+  --edit-font: "Bingo Sans";
+}
+#card.theme-pixel {
+  --paper: #4fb3ff;
+  --edit-paper: #fff8dc;
+  --card-ink: #1d1d3b;
+  --edit-font: "Bingo Sans";
+}
+#card.theme-neon #card-title,
+#card.theme-bubblegum #card-title {
   font-family: "Bingo Arcade", Arial, sans-serif;
   font-weight: 900;
   font-style: italic;
   text-align: left;
 }
 #card.theme-manga #card-title,
-#card.theme-blueprint #card-title {
+#card.theme-blueprint #card-title,
+#card.theme-space #card-title,
+#card.theme-diner #card-title,
+#card.theme-pixel #card-title {
   font-family: "Bingo Display", Arial, sans-serif;
   font-weight: 900;
   text-align: left;
@@ -227,6 +255,18 @@
 }
 .swatch-blueprint {
   background-image: url("./theme-thumbnails/blueprint.webp");
+}
+.swatch-bubblegum {
+  background-image: url("./theme-thumbnails/bubblegum.webp");
+}
+.swatch-space {
+  background-image: url("./theme-thumbnails/space.webp");
+}
+.swatch-diner {
+  background-image: url("./theme-thumbnails/diner.webp");
+}
+.swatch-pixel {
+  background-image: url("./theme-thumbnails/pixel.webp");
 }
 #theme-dialog {
   width: 760px;

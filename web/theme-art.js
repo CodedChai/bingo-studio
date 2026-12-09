@@ -1,28 +1,21 @@
 // Approved poster compositions. Everything remains vector and synchronous.
 import { getThemeFont } from './theme-fonts.js';
+import { EXTRA_ART, EXTRA_PALETTES } from './theme-art-extra.js';
+import { n, rect, line, circle, star } from './theme-art-shapes.js';
 
 export const ART_PALETTES = Object.freeze({
   neon: { paper:'#101022', text:'#f2efff', accent:'#c7ff64', muted:'#aaa6ca' },
   manga: { paper:'#fff9e9', text:'#201f24', accent:'#ef4b3b', muted:'#6f625b' },
   afterhours: { paper:'#2c183d', text:'#492c42', accent:'#fff1dd', muted:'#f0ba99' },
   blueprint: { paper:'#2449d8', text:'#f8f9ff', accent:'#e5ff72', muted:'#bac9ff' },
+  ...EXTRA_PALETTES,
 });
 export function artLayout() {
   return { title:{x:80,y:104,width:1070,height:255}, grid:{x:90,y:430,width:1420,height:1420} };
 }
-const n = value => String(Math.round(value * 1000) / 1000);
 const clean = value => String(value).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu,'');
 const xml = value => clean(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
 const normalized = value => clean(value).replace(/\s+/gu,' ').trim();
-const rect = (x,y,w,h,fill,extra='') => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${fill}" ${extra}/>`;
-const line = (x1,y1,x2,y2,color,width=2,extra='') => `<path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" fill="none" stroke="${color}" stroke-width="${width}" ${extra}/>`;
-const circle = (x,y,r,fill,extra='') => `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}" ${extra}/>`;
-function star(x,y,r,color,points=4,ratio=.26,extra='') {
-  return `<polygon points="${Array.from({length:points*2},(_,k)=>{
-    const a=Math.PI*k/points-Math.PI/2, rr=k%2?r*ratio:r;
-    return `${n(x+Math.cos(a)*rr)},${n(y+Math.sin(a)*rr)}`;
-  }).join(' ')}" fill="${color}" ${extra}/>`;
-}
 // Outline glyphs are reused inside this SVG only. No embedded font, data URI,
 // parent-document font, external href, or asynchronous print work is required.
 function typography() {
@@ -124,10 +117,11 @@ function typography() {
   }
   function title(value,theme) {
     const box=artLayout().title;
-    const firstFace=theme==='afterhours'?'serif':theme==='blueprint'?'display':'arcade';
+    const X=EXTRA_ART[theme]?.title;
+    const firstFace=X?X.face:theme==='afterhours'?'serif':theme==='blueprint'?'display':'arcade';
     const lastFace=theme==='manga'||theme==='afterhours'?'serifbold':firstFace;
-    const base=theme==='manga'?125:theme==='afterhours'?122:theme==='blueprint'?126:129;
-    const end=theme==='manga'?157:theme==='afterhours'?140:theme==='blueprint'?158:155;
+    const base=X?X.base:theme==='manga'?125:theme==='afterhours'?122:theme==='blueprint'?126:129;
+    const end=X?X.end:theme==='manga'?157:theme==='afterhours'?140:theme==='blueprint'?158:155;
     const safeTitle=normalized(value)||'Bingo';
     const display=theme==='afterhours'?safeTitle:safeTitle.toUpperCase();
     const words=display.split(' ');
@@ -148,7 +142,8 @@ function typography() {
     titleBounds=[];
     for(let i=0;i<lines.length;i++) {
       titleBounds.push({right:box.x+widths[i],bottom:y+heights[i]});
-      const color=theme==='manga'&&i===lines.length-1?'#ef4b3b':theme==='manga'?'#201f24':theme==='afterhours'?'#fff0d8':theme==='blueprint'?'#f8f9ff':'#f4f1ff';
+      const color=X?(i===lines.length-1?X.last:X.color):theme==='manga'&&i===lines.length-1?'#ef4b3b':theme==='manga'?'#201f24':theme==='afterhours'?'#fff0d8':theme==='blueprint'?'#f8f9ff':'#f4f1ff';
+      if(X?.shadow) out+=draw(lines[i],box.x+X.shadow.dx,y+X.shadow.dy,sizes[i],faces[i],X.shadow.color);
       if(theme==='neon'&&i===lines.length-1) out+=draw(lines[i],box.x+6,y+6,sizes[i],faces[i],'#ff70cf');
       out+=draw(lines[i],box.x,y,sizes[i],faces[i],color);
       y+=heights[i]+27*factor;
@@ -175,6 +170,8 @@ function backdrop(theme,t) {
     a.push('<defs><linearGradient id="afterhours-sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c183d"/><stop offset=".410526" stop-color="#7b3146"/><stop offset="1" stop-color="#d56841"/></linearGradient></defs>',rect(0,0,1600,1900,'url(#afterhours-sunset)'),circle(1332.5,274.5,182.5,'#ffae67','fill-opacity=".267"'));
     for(let y=120;y<440;y+=12) a.push(rect(1125,y,415,5,'#451d3e','fill-opacity=".47"'));
     a.push('<path d="M1133.04 235.27A200 200 0 0 1 1526.96 235.27" fill="none" stroke="#efae84" stroke-width="2"/>',t.draw('A NIGHT OF WILD PREDICTIONS',94,44,20,'mono','#f0ba99',{tracking:4}),line(95,398,1504,398,'#ffe5c7',2,'opacity=".392"'));
+  } else if(EXTRA_ART[theme]) {
+    a.push(EXTRA_ART[theme].backdrop(t));
   } else {
     a.push('<defs><pattern id="blueprint-paper" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 0V40 M0 20H40" stroke="#dbeaff" stroke-opacity=".039"/></pattern></defs>',rect(0,0,1600,1900,'#2449d8'),rect(0,0,1600,1900,'url(#blueprint-paper)'),rect(90,40,30,28,'#e5ff72'),t.draw('YOUR PREDICTIONS, ON RECORD.',144,44,20,'mono','#f8f9ff',{tracking:3}));
     const subtitleY=Math.max(352,t.titleBottomAt(730)+12);
@@ -190,7 +187,7 @@ export function themedCardSVG(state,{marked=false}={}) {
   const unit=1420/state.size, center=state.free&&state.size%2?Math.floor(state.cells.length/2):-1;
   for(let i=0;i<state.cells.length;i++) {
     const row=Math.floor(i/state.size),col=i%state.size;
-    const gap=theme==='neon'?3:theme==='manga'?4:theme==='afterhours'?7:0;
+    const gap=EXTRA_ART[theme]?.gap ?? (theme==='neon'?3:theme==='manga'?4:theme==='afterhours'?7:0);
     const x=90+col*unit+gap,y=430+row*unit+gap,w=unit-2*gap,free=i===center;
     const label=free?'FREE':state.cells[i];
     a.push(`<g data-cell="${i}">`);
@@ -202,6 +199,8 @@ export function themedCardSVG(state,{marked=false}={}) {
       a.push(`<polygon points="${n(x+3)},${n(y+3)} ${n(x+52)},${n(y+3)} ${n(x+45)},${n(y+36)} ${n(x+3)},${n(y+36)}" fill="#201f24"/>`,t.draw(String(i+1).padStart(2,'0'),x+12,y+9,17,'mono','#fff9e9'));
     } else if(theme==='afterhours') {
       a.push(rect(x+3,y+7,w,w,'#210e2b','rx="14" fill-opacity=".392"'),rect(x,y,w,w,free?'#ffe2b4':'#fff1dd','rx="14"'),circle(x+33,y+33,17,'none','stroke="#d9a28b" stroke-width="2"'),t.draw(String(i+1),x+33,y+24,14,'bold','#8e5860',{anchor:'center'}));
+    } else if(EXTRA_ART[theme]) {
+      a.push(EXTRA_ART[theme].cell(t,{x,y,w,i,row,col,free}));
     } else {
       a.push(rect(x,y,w,w,free?'#1e3fbb':'#2449d8','stroke="#ccd8ff" stroke-width="2"'),t.draw(`${row+1}.${col+1}`,x+17,y+17,17,'mono','#bac9ff'));
     }
@@ -209,7 +208,7 @@ export function themedCardSVG(state,{marked=false}={}) {
     if(free&&marked) a.push(circle(x+w/2,y+w/2,w*.36,'none',`stroke="${color}" stroke-width="3" opacity=".2"`));
     // Real font metrics, not a character-count approximation. Top index labels
     // stay clear even when 200-character content requires many short lines.
-    a.push('<g data-cell-label="">',t.block(label,{x:x+22,y:y+45,width:w-44,height:w-82},free?'display':theme==='manga'||theme==='blueprint'?'bold':'sans',color,theme==='manga'?47:46),'</g></g>');
+    a.push('<g data-cell-label="">',t.block(label,{x:x+22,y:y+45,width:w-44,height:w-82},free?'display':theme==='manga'||theme==='blueprint'||EXTRA_ART[theme]?.labelBold?'bold':'sans',color,theme==='manga'?47:46),'</g></g>');
   }
   if(theme==='neon') {
     a.push(line(89,413,382,413,'#c7ff64',5),line(1222,1867,1526,1867,'#ff70cf',5));
@@ -219,6 +218,8 @@ export function themedCardSVG(state,{marked=false}={}) {
     a.push(star(113,1880,12,'#ef4b3b'),t.draw('VERY SPECIFIC. PROBABLY WRONG.',143,1871,16,'bold','#201f24',{tracking:2}),t.draw('VOL. 01',1505,1872,16,'mono','#201f24',{anchor:'right'}));
   } else if(theme==='afterhours') {
     a.push(t.draw('SIDE A / THE PREDICTION EDITION',95,1873,16,'mono','#ffe0bd',{tracking:3}),star(1485,1882,10,'#ffe0bd'));
+  } else if(EXTRA_ART[theme]) {
+    a.push(EXTRA_ART[theme].footer(t));
   } else {
     for(const [x,y,sx,sy] of [[90,430,-1,-1],[1510,430,1,-1],[90,1850,-1,1],[1510,1850,1,1]]) a.push(line(x+sx*10,y,x+sx*26,y,'#e5ff72',3),line(x,y+sy*10,x,y+sy*26,'#e5ff72',3));
     [3,2,6,2,3,6,2,4,2,6,3,2,5,2,3,4,2].forEach((w,i)=>a.push(rect(95+i*12,1871,w,18,'#f8f9ff')));

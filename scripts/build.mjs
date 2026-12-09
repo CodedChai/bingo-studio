@@ -40,6 +40,12 @@ export const STATIC_FILES = Object.freeze([
   "theme-thumbnails/manga.webp",
   "theme-thumbnails/afterhours.webp",
   "theme-thumbnails/blueprint.webp",
+  "theme-thumbnails/bubblegum.webp",
+  "theme-thumbnails/space.webp",
+  "theme-thumbnails/diner.webp",
+  "theme-thumbnails/pixel.webp",
+  "theme-art-extra.js",
+  "theme-art-shapes.js",
 ]);
 
 export async function buildStatic(root) {
