@@ -1,0 +1,108 @@
+import { mkdir, copyFile, readdir, lstat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+
+export const STATIC_FILES = Object.freeze([
+  "index.html",
+  "style.css",
+  "theme-ui.css",
+  "app.js",
+  "solo-play.js",
+  "edit-history.js",
+  "dialog-viewport.js",
+  "dialog-viewport.css",
+  "ui-motion.js",
+  "ui-motion.css",
+  "core.js",
+  "draft-model.js",
+  "editor.js",
+  "saved-cards.js",
+  "saved-cards-ui.js",
+  "saved-cards.css",
+  "room-client.js",
+  "room-editor.js",
+  "room-art.js",
+  "room-motion.js",
+  "rooms.js",
+  "rooms.css",
+  "theme-options.js",
+  "theme-art.js",
+  "theme-fonts.js",
+  "theme-font-data.js",
+  "favicon.svg",
+  "_headers",
+  "vendor/opentype.js",
+  "vendor/LICENSE-opentype.txt",
+  "vendor/OFL-Lato.txt",
+  "vendor/LICENSE-DejaVu.txt",
+  "vendor/THEME-FONTS.md",
+  "theme-thumbnails/neon.webp",
+  "theme-thumbnails/manga.webp",
+  "theme-thumbnails/afterhours.webp",
+  "theme-thumbnails/blueprint.webp",
+]);
+
+export async function buildStatic(root) {
+  const source = join(root, "web"),
+    output = join(root, "dist");
+  // Validate the entire input/output plan before copying anything. Never ship tests,
+  // credentials, preview source files, or an unnoticed stale output from another tool.
+  const sourceStat = await lstat(source);
+  if (sourceStat.isSymbolicLink())
+    throw new Error("Refusing symbolic link at web/ asset root.");
+  if (!sourceStat.isDirectory())
+    throw new Error("Missing web/ asset directory.");
+  for (const name of STATIC_FILES) {
+    const parts = name.split("/");
+    for (let i = 0; i < parts.length; i++) {
+      const stat = await lstat(join(source, ...parts.slice(0, i + 1)));
+      if (stat.isSymbolicLink())
+        throw new Error(`Refusing symbolic link in static assets: ${name}`);
+      if (i === parts.length - 1 ? !stat.isFile() : !stat.isDirectory())
+        throw new Error(`Missing regular static asset: ${name}`);
+    }
+  }
+  const allowed = new Set(STATIC_FILES);
+  async function inspectOutput(directory, prefix = "") {
+    let entries;
+    try {
+      const stat = await lstat(directory);
+      if (stat.isSymbolicLink())
+        throw new Error("Refusing symbolic link in dist/ output directories.");
+      entries = await readdir(directory, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === "ENOENT") return;
+      throw error;
+    }
+    for (const entry of entries) {
+      const name = prefix + entry.name;
+      if (
+        entry.isDirectory() &&
+        STATIC_FILES.some((p) => p.startsWith(name + "/"))
+      )
+        await inspectOutput(join(directory, entry.name), name + "/");
+      else if (!entry.isFile() || !allowed.has(name))
+        throw new Error(
+          `Unexpected file in dist/: ${name}. Inspect it before deploying.`,
+        );
+    }
+  }
+  await inspectOutput(output);
+  for (const name of STATIC_FILES) {
+    await mkdir(dirname(join(output, name)), { recursive: true });
+    await copyFile(join(source, name), join(output, name));
+  }
+  return [...STATIC_FILES];
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const files = await buildStatic(
+    fileURLToPath(new URL("../", import.meta.url)),
+  );
+  console.log(
+    `Built ${files.length} allowlisted static assets in dist/. No backend, credentials, or source tests included.`,
+  );
+}

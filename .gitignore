@@ -1,0 +1,11 @@
+/bingo-studio
+/node_modules/
+/dist/
+/qa/
+/test-results/
+.wrangler/
+.env
+.env.*
+.dev.vars
+*.zip
+.DS_Store

@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ed" />
+    <meta
+      name="description"
+      content="Make a text bingo card that feels like yours. Type right into the squares, paste a list, and save a beautiful image. Free, private, no signup."
+    />
+    <title>Bingo Studio — Your ideas. Your squares.</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./theme-ui.css" />
+    <link rel="stylesheet" href="./rooms.css" />
+    <link rel="stylesheet" href="./saved-cards.css" />
+    <link rel="stylesheet" href="./dialog-viewport.css" />
+    <link rel="stylesheet" href="./ui-motion.css" />
+    <script src="./app.js" type="module"></script>
+  </head>
+  <body>
+    <svg
+      class="icon-defs"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="i-bingo" viewBox="0 0 36 40"><rect x="3" y="1" width="30" height="37" rx="3" fill="#f5f3ed"/><text x="18" y="8.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="5.5" font-weight="700" letter-spacing=".7" fill="#233c35">BINGO</text><rect data-logo-cell="0,0" x="6.0" y="12.0" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="0,1" x="10.8" y="12.0" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="0,2" x="15.6" y="12.0" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="0,3" x="20.4" y="12.0" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="0,4" x="25.2" y="12.0" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="1,0" x="6.0" y="16.8" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="1,1" x="10.8" y="16.8" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="1,2" x="15.6" y="16.8" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="1,3" x="20.4" y="16.8" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="1,4" x="25.2" y="16.8" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="2,0" x="6.0" y="21.6" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="2,1" x="10.8" y="21.6" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="2,2" x="15.6" y="21.6" width="4.8" height="4.8" fill="#cf7954" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="2,3" x="20.4" y="21.6" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="2,4" x="25.2" y="21.6" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="3,0" x="6.0" y="26.4" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="3,1" x="10.8" y="26.4" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="3,2" x="15.6" y="26.4" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="3,3" x="20.4" y="26.4" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="3,4" x="25.2" y="26.4" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="4,0" x="6.0" y="31.2" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="4,1" x="10.8" y="31.2" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="4,2" x="15.6" y="31.2" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="4,3" x="20.4" y="31.2" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/><rect data-logo-cell="4,4" x="25.2" y="31.2" width="4.8" height="4.8" fill="#f5f3ed" stroke="#233c35" stroke-width=".6"/></symbol>
+        <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M19 21v-3a6 6 0 0 0-3-5"/></symbol>
+        <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="6" width="13" height="16" rx="2"/><path d="M16 6V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2M11 11h5M11 15h5"/></symbol>
+        <symbol id="i-paste" viewBox="0 0 24 24">
+          <path d="M9 5H6a2 2 0 0 0-2 2v13h14V7a2 2 0 0 0-2-2h-1" />
+          <rect x="8" y="2" width="8" height="5" rx="2" />
+          <path d="M8 12h6M8 16h6" />
+        </symbol>
+        <symbol id="i-shuffle" viewBox="0 0 24 24">
+          <path
+            d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 4-4m4-4c1-2 2-4 4-4h3m-4-4 4 4-4 4"
+          />
+        </symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24">
+          <path
+            d="m9 5-6 6 6 6M3 11h11a6 6 0 0 1 0 12"
+            transform="translate(0 -2)"
+          />
+        </symbol>
+        <symbol id="i-redo" viewBox="0 0 24 24">
+          <path d="m15 5 6 6-6 6M21 11H10a6 6 0 0 0 0 12" transform="translate(0 -2)" />
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+        </symbol>
+        <symbol id="i-print" viewBox="0 0 24 24">
+          <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path d="m5 12 4 4L19 6" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+          <path d="m6 6 12 12M6 18 18 6" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M4 12h16m-6-6 6 6-6 6" />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Bingo Studio home"
+        ><span class="brand-mark"
+          ><svg class="brand-card" aria-hidden="true" focusable="false"><use href="#i-bingo" /></svg></span
+        >Bingo<span class="brand-light">Studio</span
+        ><span class="brand-dot">.</span></a
+      >
+      <div class="header-actions" role="group" aria-label="Studio actions">
+        <button id="saved-cards-open" class="button subtle" type="button" aria-haspopup="dialog" aria-controls="saved-cards-dialog"><svg class="icon" aria-hidden="true"><use href="#i-cards" /></svg>Saved cards</button>
+        <button id="play-friends" class="button subtle" type="button" aria-haspopup="dialog" aria-controls="room-entry"><svg class="icon" aria-hidden="true"><use href="#i-people" /></svg>Play with friends</button>
+      </div>
+    </header>
+    <main id="main">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow"><span></span> A LITTLE FRIENDLY PREDICTION</p>
+          <h1 id="page-title">Make it a bingo night.</h1>
+          <p class="intro-copy">
+            The big reveal. The running joke. The wildly specific prediction.<br />Put
+            it in a square. Make it yours.
+          </p>
+        </div>
+
+        <div class="intro-stamp" aria-hidden="true">
+          <span>MADE FOR</span><strong>“called it.”</strong><span>MOMENTS</span>
+        </div>
+      </section>
+      <section id="room-shell" class="room-shell" aria-label="Friends room" hidden>
+        <div class="room-heading"><div><p class="eyebrow" id="room-code"></p><h2 id="room-name"></h2><p id="room-description"></p></div>
+          <div class="room-actions"><button id="room-invite" type="button" class="button subtle">Copy room invite</button><button id="room-access-open" type="button" class="text-button">My access</button><button id="room-leave" type="button" class="text-button">Leave room</button></div></div>
+        <div class="room-navigation"><div class="segmented" aria-label="Room view"><button id="room-table" type="button" aria-pressed="true">Table</button><button id="room-mine" type="button" aria-pressed="false">My card</button><button id="room-everyone" type="button" aria-pressed="false">All cards</button></div><span id="room-status" role="status" aria-live="polite"></span><button id="room-retry" type="button" class="text-button" hidden>Reconnect</button><button id="room-ready" type="button" class="button primary" hidden>Ready</button></div>
+        <p id="room-error" class="error-message" role="alert" hidden></p>
+        <div id="room-conflict" class="room-conflict" hidden><strong>Keep your pending copy safe.</strong><p id="room-conflict-reason"></p><button id="room-review" class="button subtle" type="button">Review pending and saved cards</button></div>
+        <details id="room-host" hidden><summary>Host controls</summary><div class="room-actions"><button id="room-phase" class="button subtle" type="button">Start game</button><button id="room-joining" class="button subtle" type="button">Close joining</button><button id="room-reset" class="button subtle" type="button">Reset to lobby</button><button id="room-delete" class="text-button" type="button">Delete room</button></div><div id="room-members"></div></details>
+      </section>
+      <section id="room-standings" class="room-standings" aria-labelledby="room-standings-title" hidden><h2 id="room-standings-title">Round standings</h2><p id="room-place"></p><ol id="room-standings-list"></ol></section>
+      <div id="room-layout">
+      <div class="workspace">
+        <aside class="controls" aria-label="Card tools">
+          <section class="tool-section start-section">
+            <p class="step-label">01 / THE IDEAS</p>
+            <h2>Start anywhere.</h2>
+            <p>
+              Type right into the card, or bring all your predictions at once.
+            </p>
+            <button id="paste-open" class="button paste-button">
+              <svg class="icon"><use href="#i-paste" /></svg>Paste a list<svg
+                class="icon arrow"
+              >
+                <use href="#i-arrow" />
+              </svg></button
+            ><button id="example" class="text-button">
+              Try a showcase example
+            </button>
+
+          </section>
+          <section class="tool-section">
+            <p class="step-label">02 / THE LOOK</p>
+            <fieldset>
+              <legend>Grid size</legend>
+              <div class="segmented" id="size-options">
+                <button type="button" data-size="3" aria-pressed="false">
+                  3 × 3</button
+                ><button type="button" data-size="4" aria-pressed="false">
+                  4 × 4</button
+                ><button type="button" data-size="5" aria-pressed="true">
+                  5 × 5
+                </button>
+              </div>
+            </fieldset>
+            <fieldset class="palette-field theme-field">
+              <legend>Card theme</legend>
+              <button
+                type="button"
+                id="theme-open"
+                class="theme-trigger"
+                aria-haspopup="dialog"
+                aria-controls="theme-dialog"
+              >
+                <span
+                  id="theme-swatch"
+                  class="theme-trigger-swatch swatch-ink"
+                  aria-hidden="true"
+                ></span>
+                <span class="theme-trigger-copy"
+                  ><strong id="theme-name">Forest</strong
+                  ><small>Choose a look</small></span
+                >
+                <svg class="icon"><use href="#i-arrow" /></svg>
+              </button>
+            </fieldset>
+            <label class="toggle-row" for="free-center"
+              ><span
+                >Free center square<small id="free-hint"
+                  >A little head start.</small
+                ></span
+              ><input type="checkbox" id="free-center" role="switch" /><span
+                class="switch"
+                aria-hidden="true"
+              ></span
+            ></label>
+          </section>
+
+          <div class="local-note">
+            <span class="saved-dot"></span
+            ><span id="save-status">Saved only on this device</span>
+          </div>
+        </aside>
+        <section class="canvas-section" aria-label="Your editable bingo card">
+          <div class="canvas-bar">
+            <span class="eyebrow">YOUR CARD</span>
+            <div class="completion">
+              <span id="filled-count">0 of 25 filled</span
+              ><span class="progress-track"><span id="progress"></span></span>
+            </div>
+          </div>
+          <section class="export-bar" aria-label="Card actions">
+            <button id="play-solo" class="button subtle" type="button">Play solo</button>
+            <button id="resume-solo" class="button subtle" type="button" hidden>Resume saved game</button>
+            <div class="card-edit-actions" role="group" aria-label="Edit your card">
+              <button id="new-card" class="button subtle" type="button">New card</button>
+              <button id="shuffle" class="button subtle" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-shuffle" /></svg>Shuffle</button>
+              <button id="undo" class="icon-button" type="button" aria-label="Undo last change" title="Undo last change" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg></button>
+              <button id="redo" class="icon-button" type="button" aria-label="Redo last change" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y" title="Redo last change" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo" /></svg></button>
+            </div>
+            <div class="export-actions" role="group" aria-label="Save or export your card">
+              <button id="print" class="button print-button" type="button" aria-describedby="export-hint" disabled><svg class="icon" aria-hidden="true"><use href="#i-print" /></svg><span>Print / PDF</span></button>
+              <button id="save-card" class="button subtle" type="button" aria-haspopup="dialog" aria-controls="saved-cards-dialog" title="Save an editable copy in this browser" disabled><svg class="icon" aria-hidden="true"><use href="#i-cards" /></svg><span>Save card</span></button>
+              <button id="download" class="button primary" type="button" aria-describedby="export-hint" disabled><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg><span>Download image</span></button>
+            </div>
+          </section>
+          <div id="solo-panel" hidden><h2>Solo play</h2><p>Tap or use Space to mark a square. Blank squares cannot be marked.</p><p id="solo-progress" role="status" aria-label="Solo progress" aria-live="polite"></p><p id="solo-storage">Saved on this device</p><button id="solo-edit" class="button subtle" type="button">Edit card</button> <button id="solo-reset" class="button subtle" type="button">Reset marks</button></div>
+          <div class="paper-wrap">
+            <article
+              id="card"
+              class="card theme-ink"
+              aria-label="Bingo card editor"
+            >
+              <div id="card-art" class="card-art" aria-hidden="true"></div>
+              <div class="card-rule"></div>
+              <p class="card-kicker">B I N G O</p>
+              <label class="sr-only" for="card-title">Card title</label
+              ><textarea
+                id="card-title"
+                rows="1"
+                maxlength="200"
+                spellcheck="false"
+                placeholder="Give your card a title"
+                aria-describedby="title-help"
+              ></textarea
+              ><span id="title-help" class="sr-only"
+                >Edit your card title, up to 100 characters.</span
+              >
+              <div
+                id="grid"
+                class="bingo-grid size-5"
+                role="group"
+                aria-label="Bingo squares"
+              ></div>
+              <div class="card-bottom">
+                <span>BINGO STUDIO</span><span class="card-bottom-line"></span>
+              </div>
+            </article>
+          </div>
+          <div class="canvas-help">
+            <span class="desktop-edit-help"
+              ><span class="keycap">Tab</span> next square
+              <span class="help-divider">·</span>
+              <span class="keycap">Shift</span> +
+              <span class="keycap">Tab</span> back</span>
+            <span class="mobile-edit-help">Tap a square to edit it full-size.</span>
+          </div>
+          <p id="export-hint" class="small-note export-hint">Add a few predictions, then take your card with you.</p>
+        </section>
+      </div>
+      <section id="room-gallery-panel" aria-label="Other cards" hidden><div class="room-gallery-heading"><p class="eyebrow">Around the table</p><h2>Playing with you</h2><p>Select a card to see it larger.</p></div><p id="room-spoiler-help" hidden>Other predictions stay hidden until the game starts. Hidden means filled; Empty means no prediction.</p><p id="room-gallery-empty" hidden>Invite friends to join you at the table.</p><section id="room-gallery" class="room-gallery" aria-label="Everyone’s cards" hidden></section></section>
+      </div>
+
+      <footer class="site-footer">
+        <span>No account. No fuss. All yours.</span
+        ><span>Standalone cards stay in your browser.</span>
+      </footer>
+    </main>
+    <dialog id="theme-dialog" aria-labelledby="theme-dialog-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">A DIFFERENT KIND OF CARD</p>
+          <h2 id="theme-dialog-title">Pick your mood.</h2>
+        </div>
+        <button
+          type="button"
+          class="icon-button dialog-close"
+          aria-label="Close theme picker"
+        >
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <p class="dialog-copy">
+        The look you see is the image you’ll save. Your predictions stay exactly
+        where you put them.
+      </p>
+      <div class="art-theme-options" aria-label="Illustrated card themes">
+        <button
+          type="button"
+          class="theme-choice"
+          data-theme="neon"
+          aria-pressed="false"
+        >
+          <span class="theme-thumbnail"
+            ><img
+              src="./theme-thumbnails/neon.webp"
+              alt=""
+              width="320"
+              height="380"
+              loading="lazy" /><span class="theme-selected"
+              ><svg class="icon"><use href="#i-check" /></svg></span></span
+          ><strong>Neon Arcade</strong
+          ><small>Electric glow. Arcade energy.</small>
+        </button>
+        <button
+          type="button"
+          class="theme-choice"
+          data-theme="manga"
+          aria-pressed="false"
+        >
+          <span class="theme-thumbnail"
+            ><img
+              src="./theme-thumbnails/manga.webp"
+              alt=""
+              width="320"
+              height="380"
+              loading="lazy" /><span class="theme-selected"
+              ><svg class="icon"><use href="#i-check" /></svg></span></span
+          ><strong>Manga Club</strong><small>Bold ink. A little drama.</small>
+        </button>
+        <button
+          type="button"
+          class="theme-choice"
+          data-theme="afterhours"
+          aria-pressed="false"
+        >
+          <span class="theme-thumbnail"
+            ><img
+              src="./theme-thumbnails/afterhours.webp"
+              alt=""
+              width="320"
+              height="380"
+              loading="lazy" /><span class="theme-selected"
+              ><svg class="icon"><use href="#i-check" /></svg></span></span
+          ><strong>After Hours</strong
+          ><small>Analog warmth. Cinematic type.</small>
+        </button>
+        <button
+          type="button"
+          class="theme-choice"
+          data-theme="blueprint"
+          aria-pressed="false"
+        >
+          <span class="theme-thumbnail"
+            ><img
+              src="./theme-thumbnails/blueprint.webp"
+              alt=""
+              width="320"
+              height="380"
+              loading="lazy" /><span class="theme-selected"
+              ><svg class="icon"><use href="#i-check" /></svg></span></span
+          ><strong>Blueprint</strong><small>Cobalt. Crisp. Confident.</small>
+        </button>
+      </div>
+      <div class="classic-theme-options">
+        <p class="eyebrow">OR KEEP IT CLASSIC</p>
+        <div class="classic-theme-buttons">
+          <button
+            type="button"
+            class="classic-theme"
+            data-theme="ink"
+            aria-pressed="true"
+          >
+            <span class="classic-dot forest-dot"></span>Forest</button
+          ><button
+            type="button"
+            class="classic-theme"
+            data-theme="sea"
+            aria-pressed="false"
+          >
+            <span class="classic-dot sea-dot"></span>Ocean</button
+          ><button
+            type="button"
+            class="classic-theme"
+            data-theme="rose"
+            aria-pressed="false"
+          >
+            <span class="classic-dot rose-dot"></span>Rose
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="paste-dialog" aria-labelledby="paste-title">
+      <form id="paste-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">FROM NOTES TO SQUARES</p>
+            <h2 id="paste-title">Bring your list.</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-button dialog-close"
+            aria-label="Close paste list"
+          >
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <p class="dialog-copy">
+          One prediction per line. We’ll skip blanks and repeated entries, and
+          keep your order.
+        </p>
+        <label for="paste-text" class="sr-only">Predictions, one per line</label
+        ><textarea
+          id="paste-text"
+          rows="9"
+          maxlength="15000"
+          placeholder="A surprise sequel&#10;Someone says “one more thing”&#10;A very dramatic door&#10;Release date: next year"
+          aria-describedby="paste-info paste-error"
+        ></textarea>
+        <div class="paste-meta">
+          <span id="paste-info">0 predictions</span
+          ><span id="paste-capacity">25 squares available</span>
+        </div>
+        <p id="paste-error" class="error-message" role="alert" hidden></p>
+        <p id="replace-note" class="small-note">
+          This fills your card in reading order. You can shuffle it afterward.
+        </p>
+        <div class="dialog-actions">
+          <button class="button subtle dialog-close" type="button">
+            Cancel</button
+          ><button
+            type="submit"
+            id="paste-submit"
+            class="button primary"
+            disabled
+          >
+            Fill my card<svg class="icon"><use href="#i-arrow" /></svg>
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="cell-dialog" aria-labelledby="cell-editor-title">
+      <div class="dialog-heading">
+        <div>
+          <p id="cell-position" class="eyebrow">SQUARE 01</p>
+          <h2 id="cell-editor-title">Your prediction.</h2>
+        </div>
+        <button
+          type="button"
+          class="icon-button dialog-close"
+          aria-label="Done editing square"
+        >
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <label for="cell-input" class="sr-only">Square text</label
+      ><textarea
+        id="cell-input"
+        rows="4"
+        maxlength="400"
+        placeholder="What do you think will happen?"
+      ></textarea>
+      <div class="paste-meta">
+        <span>Saved as you type</span><span id="cell-characters">0 / 200</span>
+      </div>
+      <div class="dialog-actions cell-navigation">
+        <button type="button" id="cell-prev" class="button subtle">
+          Previous</button
+        ><button type="button" id="cell-next" class="button subtle">
+          Next square <svg class="icon"><use href="#i-arrow" /></svg></button
+        ><button type="button" class="button primary dialog-close">Done</button>
+      </div>
+    </dialog>
+    <dialog id="saved-cards-dialog" class="saved-cards-dialog" aria-labelledby="saved-cards-title" aria-describedby="saved-cards-description">
+      <div class="dialog-heading"><h2 id="saved-cards-title">Saved cards</h2><button type="button" class="icon-button" aria-label="Close saved cards" data-saved-close>×</button></div>
+      <p id="saved-cards-description" class="dialog-copy"></p>
+      <p class="small-note">Stored only in this browser, not synced across devices. Clearing browser data or ending private browsing can remove saved cards. Download important cards as a backup.</p>
+      <p id="saved-cards-room-note" class="small-note" hidden>You can save a copy of your predictions here. Leave the room before opening another card. Live marks and room access are not saved.</p>
+      <form id="saved-card-form"><label for="saved-card-name">Save current card as</label><input id="saved-card-name" maxlength="200" autocomplete="off" /><button id="saved-card-save" type="submit" class="button primary">Save a copy</button></form>
+      <p id="saved-cards-error" class="error-message" role="alert" hidden></p>
+      <section id="saved-cards-alternatives" aria-label="Continue without saving" hidden>
+        <p class="step-label">Or, continue without saving</p>
+        <div id="saved-card-trim-choice" class="saved-card-choice" hidden><button id="saved-card-trim" type="button" class="button subtle" aria-describedby="saved-card-trim-description">Trim to fit</button><p id="saved-card-trim-description" class="small-note"></p></div>
+        <div class="saved-card-choice"><button id="saved-card-discard" type="button" class="button subtle" aria-describedby="saved-card-discard-description">Discard &amp; start new</button><p id="saved-card-discard-description" class="small-note">Start with blank squares without saving this draft. Existing saved copies stay unchanged. Undo is available until you reload.</p></div>
+      </section>
+      <section id="saved-cards-library" aria-label="Cards saved in this browser"><p id="saved-cards-count" class="step-label" role="status" aria-live="polite"></p><p id="saved-cards-empty" class="small-note">No saved copies yet. Your current draft still autosaves separately.</p><div id="saved-cards-list"></div></section>
+      <div class="dialog-actions"><button id="saved-cards-done" class="button subtle" type="button" data-saved-close>Done</button></div>
+    </dialog>
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+      <div class="dialog-heading">
+        <h2 id="confirm-title">Replace your card?</h2>
+        <button
+          type="button"
+          class="icon-button dialog-close"
+          aria-label="Cancel"
+        >
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <p id="confirm-copy" class="dialog-copy"></p>
+      <div class="dialog-actions">
+        <button class="button subtle dialog-close" type="button">
+          Keep editing</button
+        ><button id="confirm-action" class="button primary" type="button">
+          Continue
+        </button>
+      </div>
+    </dialog>
+    <dialog id="room-entry" class="room-dialog" aria-labelledby="room-entry-title">
+      <div class="dialog-heading"><div><p class="eyebrow">A LITTLE FRIENDLY COMPETITION</p><h2 id="room-entry-title">Better together.</h2></div><button type="button" class="icon-button room-close" aria-label="Close rooms">×</button></div>
+      <p class="dialog-copy">Your own predictions. One room to watch them happen. No account needed.</p>
+      <div class="segmented room-entry-tabs" aria-label="Room action"><button id="room-create-tab" type="button" aria-pressed="true">Create room</button><button id="room-join-tab" type="button" aria-pressed="false">Join room</button></div>
+      <form id="room-entry-form" class="room-form" novalidate>
+        <label>Room code <span class="room-required" aria-hidden="true">Required</span><input id="room-entry-code" name="code" required minlength="4" maxlength="12" pattern="[A-Za-z0-9]{4,12}" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-describedby="room-code-help" /></label><small id="room-code-error" class="room-field-error" hidden></small><small id="room-code-help">4–12 letters or numbers. We use uppercase.</small>
+        <label>Your guest name <span class="room-required" aria-hidden="true">Required</span><input id="room-entry-player" name="playerName" required maxlength="40" autocomplete="nickname" /></label><small id="room-player-error" class="room-field-error" hidden></small>
+        <div id="room-create-fields" class="room-form"><label>Event name <span class="room-required" aria-hidden="true">Required</span><input id="room-entry-name" name="name" required maxlength="100" placeholder="The big reveal" /></label><small id="room-name-error" class="room-field-error" hidden></small>
+          <div class="room-form-row"><label>Grid<select id="room-entry-size" name="size"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5" selected>5 × 5</option></select></label><label class="room-check"><input id="room-entry-free" name="free" type="checkbox" /> Free center</label></div></div>
+        <p id="room-entry-info" class="room-info" role="status" hidden></p>
+        <label>Your starting card<select id="room-entry-source" name="source"><option value="blank">Start blank</option><option value="copy">Use a copy of my current card</option></select></label>
+        <p class="small-note">Your standalone card stays safe. Room codes are shared invites; keep your private recovery link to yourself.</p>
+        <p id="room-entry-validation" class="error-message" role="alert" hidden></p>
+        <p id="room-entry-error" class="error-message" role="alert" hidden></p>
+        <div class="dialog-actions"><button class="button subtle room-close" type="button">Cancel</button><button id="room-entry-submit" class="button primary" type="submit">Create room</button></div>
+      </form>
+    </dialog>
+    <dialog id="room-access" class="room-dialog" aria-labelledby="room-access-title"><div class="dialog-heading"><h2 id="room-access-title">Your private access.</h2><button class="icon-button room-close" type="button" aria-label="Close access">×</button></div><p class="dialog-copy">This browser remembers you automatically. Your private recovery link opens your card on another device. Anyone with it controls your membership and any current host privileges. Keep it out of the group chat.</p><label>Private recovery link<input id="room-private-link" readonly autocomplete="off" spellcheck="false" /></label><p id="room-access-note" class="small-note"></p><div class="dialog-actions"><button id="room-private-copy" class="button primary" type="button">Copy private recovery</button><button id="room-rotate" class="button subtle" type="button">Rotate private link</button></div><p class="small-note">Rotation invalidates the old recovery link and other affected browser sessions; this browser stays signed in. If the link and browser access are both lost, your name cannot recover the card.</p></dialog>
+    <dialog id="room-card-dialog" class="room-dialog" aria-labelledby="room-card-name"><div class="dialog-heading"><h2 id="room-card-name">Card</h2><button class="icon-button room-close" type="button" aria-label="Close card">×</button></div><div id="room-card-view"></div></dialog>
+    <dialog id="room-review-dialog" class="room-dialog" aria-labelledby="room-review-title"><div class="dialog-heading"><h2 id="room-review-title">Review both copies.</h2><button class="icon-button room-close" type="button" aria-label="Close review">×</button></div><p class="dialog-copy">Another device, a phase change, or a failed save interrupted this draft. Compare before choosing. Reapply sends your whole pending card using the current revision.</p><div class="room-review-cards"><div><h3>Your pending copy</h3><div id="room-review-pending"></div></div><div><h3>Saved in room</h3><div id="room-review-server"></div></div></div><button id="room-pending-copy" class="button subtle" type="button">Copy pending predictions</button><div class="dialog-actions"><button id="room-use-server" class="button subtle" type="button">Use saved card</button><button id="room-reapply" class="button primary" type="button">Reapply my copy</button></div><p id="room-reapply-note" class="small-note"></p></dialog>
+    <div id="room-celebration" role="status" aria-live="polite" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="print-target" aria-hidden="true"></div>
+    <noscript
+      ><div class="noscript">
+        This editor needs JavaScript to make your card. Enable it in your
+        browser and reload.
+      </div></noscript
+    >
+  </body>
+</html>

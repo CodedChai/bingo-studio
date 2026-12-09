@@ -1,0 +1,638 @@
+{
+  "concepts": [
+    {
+      "id": "A",
+      "name": "Neon Arcade",
+      "description": "Dark, electric, a little arcade-cabinet energy.",
+      "path": "/home/codedchai/bingo-studio/design-previews/a-neon-arcade.png",
+      "width": 1600,
+      "height": 1900
+    },
+    {
+      "id": "B",
+      "name": "Manga Club",
+      "description": "Ink, halftone, and a punch of vermilion.",
+      "path": "/home/codedchai/bingo-studio/design-previews/b-manga-club.png",
+      "width": 1600,
+      "height": 1900
+    },
+    {
+      "id": "C",
+      "name": "After Hours",
+      "description": "Warm analog gradients and cinematic type.",
+      "path": "/home/codedchai/bingo-studio/design-previews/c-after-hours.png",
+      "width": 1600,
+      "height": 1900
+    },
+    {
+      "id": "D",
+      "name": "Blueprint",
+      "description": "Cobalt, acid yellow, and graphic precision.",
+      "path": "/home/codedchai/bingo-studio/design-previews/d-blueprint.png",
+      "width": 1600,
+      "height": 1900
+    }
+  ],
+  "text_checks": [
+    {
+      "theme": "A",
+      "phrase": "A surprise sequel",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "\u201cOne more thing\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A brand-new JRPG",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "Release date: next year",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "An unexpected crossover",
+      "font_px": 45,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "A dramatic door",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A beautiful pixel-art game",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "An adorable sidekick",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "Someone says \u201cimmersive\u201d",
+      "font_px": 44,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "A mysterious countdown",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "Fishing minigame",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A remake of a remake",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "A Persona reveal",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A very big sword",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A game with a dog",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "\u201cAvailable today\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "Space, but spooky",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A returning fan favorite",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "An orchestral trailer",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "The crowd loses it",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "A",
+      "phrase": "A cozy farming sim",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "A cinematic slow walk",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "A reveal within a reveal",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "A new indie obsession",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "A",
+      "phrase": "\u201cWishlist now\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A surprise sequel",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "\u201cOne more thing\u201d",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A brand-new JRPG",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "Release date: next year",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "An unexpected crossover",
+      "font_px": 44,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "A dramatic door",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A beautiful pixel-art game",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "An adorable sidekick",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "Someone says \u201cimmersive\u201d",
+      "font_px": 43,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "A mysterious countdown",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "Fishing minigame",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A remake of a remake",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "A Persona reveal",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A very big sword",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A game with a dog",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "\u201cAvailable today\u201d",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "Space, but spooky",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A returning fan favorite",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "An orchestral trailer",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "The crowd loses it",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "B",
+      "phrase": "A cozy farming sim",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "A cinematic slow walk",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "A reveal within a reveal",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "A new indie obsession",
+      "font_px": 47,
+      "lines": 3
+    },
+    {
+      "theme": "B",
+      "phrase": "\u201cWishlist now\u201d",
+      "font_px": 47,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A surprise sequel",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "\u201cOne more thing\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A brand-new JRPG",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "Release date: next year",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "An unexpected crossover",
+      "font_px": 43,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "A dramatic door",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A beautiful pixel-art game",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "An adorable sidekick",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "Someone says \u201cimmersive\u201d",
+      "font_px": 42,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "A mysterious countdown",
+      "font_px": 45,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "Fishing minigame",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A remake of a remake",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "A Persona reveal",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A very big sword",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A game with a dog",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "\u201cAvailable today\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "Space, but spooky",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A returning fan favorite",
+      "font_px": 45,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "An orchestral trailer",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "The crowd loses it",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "C",
+      "phrase": "A cozy farming sim",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "A cinematic slow walk",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "A reveal within a reveal",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "A new indie obsession",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "C",
+      "phrase": "\u201cWishlist now\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A surprise sequel",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "\u201cOne more thing\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A brand-new JRPG",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "Release date: next year",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "An unexpected crossover",
+      "font_px": 45,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "A dramatic door",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A beautiful pixel-art game",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "An adorable sidekick",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "Someone says \u201cimmersive\u201d",
+      "font_px": 45,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "A mysterious countdown",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "Fishing minigame",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A remake of a remake",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A Persona reveal",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A very big sword",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A game with a dog",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "\u201cAvailable today\u201d",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "Space, but spooky",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A returning fan favorite",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "An orchestral trailer",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "The crowd loses it",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A cozy farming sim",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A cinematic slow walk",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "A reveal within a reveal",
+      "font_px": 46,
+      "lines": 3
+    },
+    {
+      "theme": "D",
+      "phrase": "A new indie obsession",
+      "font_px": 46,
+      "lines": 2
+    },
+    {
+      "theme": "D",
+      "phrase": "\u201cWishlist now\u201d",
+      "font_px": 46,
+      "lines": 2
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+import { DurableObject } from "cloudflare:workers";
+import {
+  createRoom,
+  joinRoom,
+  applyCommand,
+  commandFingerprint,
+  snapshot,
+  requireThat,
+  RoomError,
+} from "../web/room-model.js";
+import {
+  routeRoomRequest,
+  json,
+  errorResponse,
+  checkOrigin,
+  readBody,
+  RateLimiter,
+  MAX_BYTES,
+} from "./http.js";
+const SESSION_AGE = 90 * 24 * 60 * 60;
+function token() {
+  const b = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...b))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+}
+async function hash(value) {
+  return Array.from(
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)),
+    ),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+function cookieToken(request, code) {
+  const cookies = (request.headers.get("Cookie") || "")
+    .split(";")
+    .map((x) => x.trim());
+  return (
+    cookies
+      .find((x) => x.startsWith(`bingo_${code}=`))
+      ?.slice(code.length + 7) || ""
+  );
+}
+function cookie(request, env, code, value) {
+  const url = new URL(request.url),
+    insecure =
+      env.ALLOW_INSECURE_LOCAL === "true" &&
+      url.protocol === "http:" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  return `bingo_${code}=${value}; Path=/api/rooms/${code}; HttpOnly; SameSite=Lax; Max-Age=${SESSION_AGE}${insecure ? "" : "; Secure"}`;
+}
+
+export class BingoRoom extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.rates = new RateLimiter(1024);
+  }
+  load() {
+    const exists = this.ctx.storage.sql
+      .exec(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'room_state'",
+      )
+      .toArray().length;
+    if (!exists) return null;
+    const row = this.ctx.storage.sql
+      .exec("SELECT data FROM room_state WHERE singleton = 1")
+      .toArray()[0];
+    return row ? JSON.parse(row.data) : null;
+  }
+  // Keep room data, hashed access proofs, and bounded receipts in one atomic row.
+  // No schema is created until a validated, explicit create operation succeeds.
+  persist(s) {
+    this.ctx.storage.transactionSync(() => {
+      this.ctx.storage.sql.exec(
+        "CREATE TABLE IF NOT EXISTS room_state (singleton INTEGER PRIMARY KEY CHECK (singleton = 1), data TEXT NOT NULL)",
+      );
+      this.ctx.storage.sql.exec(
+        "INSERT INTO room_state (singleton, data) VALUES (1, ?) ON CONFLICT(singleton) DO UPDATE SET data = excluded.data",
+        JSON.stringify(s),
+      );
+    });
+  }
+  session(s, h) {
+    const a = s?.sessions?.[h];
+    return a &&
+      a.expires > Date.now() &&
+      s.players.some((p) => p.id === a.playerId)
+      ? a
+      : null;
+  }
+  online(s, closing) {
+    return new Set(
+      this.ctx
+        .getWebSockets()
+        .filter((ws) => ws !== closing)
+        .map((ws) => ws.deserializeAttachment())
+        .filter((a) => a && this.session(s, a.hash))
+        .map((a) => a.playerId),
+    );
+  }
+  view(s, id, closing) {
+    return snapshot(s, id, this.online(s, closing));
+  }
+  broadcast(s, achievement, closing) {
+    for (const ws of this.ctx.getWebSockets()) {
+      if (ws === closing) continue;
+      const a = ws.deserializeAttachment();
+      if (!a || !this.session(s, a.hash)) {
+        try {
+          ws.close(4001, "Room access revoked");
+        } catch {}
+        continue;
+      }
+      try {
+        ws.send(
+          JSON.stringify({
+            type: "snapshot",
+            snapshot: this.view(s, a.playerId, closing),
+          }),
+        );
+        if (achievement) ws.send(JSON.stringify(achievement));
+      } catch {
+        try {
+          ws.close(1011, "Reconnect");
+        } catch {}
+      }
+    }
+  }
+  deleted() {
+    for (const ws of this.ctx.getWebSockets()) {
+      try {
+        ws.send(JSON.stringify({ type: "room_deleted" }));
+        ws.close(4004, "Room deleted");
+      } catch {}
+    }
+  }
+  authorize(s, h) {
+    const a = this.session(s, h);
+    requireThat(
+      a,
+      401,
+      "unauthorized",
+      "Use your room session or private recovery link.",
+    );
+    return a;
+  }
+  limit(key, max) {
+    requireThat(
+      this.rates.allow(key, max),
+      429,
+      "rate_limited",
+      "Too many room requests. Try again shortly.",
+    );
+  }
+  // Await only input/crypto preparation. Reload and recheck access afterward;
+  // state-dependent changes through persistence/broadcast stay in one turn.
+  async fetch(request) {
+    let s, actor;
+    const reload = () => {
+      s = this.load();
+      requireThat(s && !s.deleted, 404, "room_not_found", "Room not found.");
+    };
+    try {
+      checkOrigin(request, this.env);
+      const path = new URL(request.url).pathname;
+      const create =
+        request.method === "POST" && /^\/api\/rooms\/?$/.test(path);
+      const endpoint = path.replace(/\/$/, "").split("/")[4] || "";
+      s = this.load();
+      if (create) {
+        this.limit("create", 10);
+        requireThat(
+          !s,
+          409,
+          "code_taken",
+          "This room code is already in use or retired.",
+        );
+        const input = await readBody(request),
+          id = crypto.randomUUID(),
+          sessionToken = token(),
+          recoveryToken = token();
+        const [sh, rh] = await Promise.all([
+          hash(sessionToken),
+          hash(recoveryToken),
+        ]);
+        s = this.load();
+        requireThat(
+          !s,
+          409,
+          "code_taken",
+          "This room code is already in use or retired.",
+        );
+        s = createRoom(input, id, crypto.randomUUID());
+        s.sessions[sh] = {
+          playerId: id,
+          expires: Date.now() + SESSION_AGE * 1000,
+        };
+        s.recoveries[rh] = id;
+        this.persist(s);
+        return json({ snapshot: this.view(s, id), recoveryToken }, 201, {
+          "Set-Cookie": cookie(request, this.env, s.room.code, sessionToken),
+        });
+      }
+      requireThat(s && !s.deleted, 404, "room_not_found", "Room not found.");
+      const code = s.room.code;
+      requireThat(
+        path === `/api/rooms/${code}` ||
+          path === `/api/rooms/${code}/` ||
+          path.startsWith(`/api/rooms/${code}/`),
+        404,
+        "room_not_found",
+        "Room not found.",
+      );
+      if (request.method === "GET" && endpoint === "info") {
+        this.limit("info", 180);
+        const { code, name, size, free, phase, joiningOpen } = s.room;
+        return json({ room: { code, name, size, free, phase, joiningOpen } });
+      }
+      const sh = await hash(cookieToken(request, code));
+      reload();
+      actor = this.session(s, sh);
+      if (request.method === "POST" && endpoint === "recover") {
+        this.limit("recover", 20);
+        const input = await readBody(request);
+        requireThat(
+          typeof input.token === "string" &&
+            /^[A-Za-z0-9_-]{43}$/.test(input.token),
+          401,
+          "unauthorized",
+          "Recovery link is invalid or revoked.",
+        );
+        const sessionToken = token();
+        const [rh, h] = await Promise.all([hash(input.token), hash(sessionToken)]);
+        reload();
+        const id = s.recoveries[rh];
+        requireThat(
+          id && s.players.some((p) => p.id === id),
+          401,
+          "unauthorized",
+          "Recovery link is invalid or revoked.",
+        );
+        this.addSession(s, h, id);
+        this.persist(s);
+        return json({ snapshot: this.view(s, id) }, 200, {
+          "Set-Cookie": cookie(request, this.env, code, sessionToken),
+        });
+      }
+      if (request.method === "POST" && endpoint === "join") {
+        this.limit("join", 40);
+        const input = await readBody(request);
+        const id = crypto.randomUUID(),
+          sessionToken = token(),
+          recoveryToken = token();
+        const [h, rh] = await Promise.all([
+          hash(sessionToken),
+          hash(recoveryToken),
+        ]);
+        reload();
+        actor = this.session(s, sh);
+        if (actor) return json({ snapshot: this.view(s, actor.playerId) });
+        joinRoom(s, input, id);
+        this.addSession(s, h, id);
+        s.recoveries[rh] = id;
+        this.persist(s);
+        this.broadcast(s);
+        return json({ snapshot: this.view(s, id), recoveryToken }, 200, {
+          "Set-Cookie": cookie(request, this.env, code, sessionToken),
+        });
+      }
+      actor = this.authorize(s, sh);
+      this.limit("member:" + actor.playerId, 120);
+      if (request.method === "GET" && endpoint === "")
+        return json({ snapshot: this.view(s, actor.playerId) });
+      if (request.method === "GET" && endpoint === "live") {
+        requireThat(
+          request.headers.get("Upgrade")?.toLowerCase() === "websocket",
+          400,
+          "upgrade_required",
+          "Use a WebSocket upgrade.",
+        );
+        requireThat(
+          this.ctx.getWebSockets().length < 120 &&
+            this.ctx
+              .getWebSockets()
+              .filter((w) => w.deserializeAttachment()?.hash === sh).length <
+              4,
+          429,
+          "connection_limit",
+          "Too many room connections.",
+        );
+        const pair = new WebSocketPair(),
+          client = pair[0],
+          server = pair[1];
+        this.ctx.acceptWebSocket(server);
+        server.serializeAttachment({ hash: sh, playerId: actor.playerId });
+        this.broadcast(s);
+        return new Response(null, {
+          status: 101,
+          webSocket: client,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      }
+      if (request.method === "POST" && endpoint === "commands") {
+        const c = await readBody(request);
+        const fingerprint = await hash(commandFingerprint(c));
+        reload();
+        actor = this.authorize(s, sh);
+        const result = applyCommand(s, actor.playerId, c, fingerprint);
+        if (result.deleted) {
+          const last = this.view(s, actor.playerId);
+          this.persist({ deleted: true, code });
+          this.deleted();
+          return json({ snapshot: last });
+        }
+        if (!result.duplicate) {
+          this.persist(s);
+          this.broadcast(s, result.achievement);
+        }
+        return json({ snapshot: this.view(s, actor.playerId) });
+      }
+      if (request.method === "POST" && endpoint === "access") {
+        const input = await readBody(request);
+        requireThat(
+          input.action === "rotate_recovery",
+          400,
+          "invalid_action",
+          "Unknown access action.",
+        );
+        const recoveryToken = token(),
+          rh = await hash(recoveryToken);
+        reload();
+        actor = this.authorize(s, sh);
+        for (const [k, v] of Object.entries(s.recoveries))
+          if (v === actor.playerId) delete s.recoveries[k];
+        for (const [k, v] of Object.entries(s.sessions))
+          if (v.playerId === actor.playerId && k !== sh) delete s.sessions[k];
+        s.recoveries[rh] = actor.playerId;
+        this.persist(s);
+        this.broadcast(s);
+        return json({
+          snapshot: this.view(s, actor.playerId),
+          recoveryToken,
+        });
+      }
+      throw new RoomError(404, "not_found", "Room endpoint not found.");
+    } catch (e) {
+      return errorResponse(
+        e,
+        s && !s.deleted && actor && e.status === 409
+          ? this.view(s, actor.playerId)
+          : undefined,
+      );
+    }
+  }
+  addSession(s, h, id) {
+    for (const [k, v] of Object.entries(s.sessions))
+      if (v.expires <= Date.now()) delete s.sessions[k];
+    requireThat(
+      Object.values(s.sessions).filter((v) => v.playerId === id).length < 8,
+      429,
+      "session_limit",
+      "Too many devices. Rotate your private recovery link from an authorized device.",
+    );
+    s.sessions[h] = { playerId: id, expires: Date.now() + SESSION_AGE * 1000 };
+  }
+  async webSocketMessage(ws, message) {
+    let s, actor, c;
+    try {
+      s = this.load();
+      requireThat(s && !s.deleted, 404, "room_not_found", "Room not found.");
+      actor = this.authorize(s, ws.deserializeAttachment()?.hash);
+      this.limit("member:" + actor.playerId, 120);
+      requireThat(
+        typeof message === "string" &&
+          message.length <= MAX_BYTES &&
+          new TextEncoder().encode(message).length <= MAX_BYTES,
+        413,
+        "payload_too_large",
+        "Use a bounded JSON command.",
+      );
+      try {
+        c = JSON.parse(message);
+      } catch {
+        throw new RoomError(400, "invalid_json", "Use a valid JSON command.");
+      }
+      const fingerprint = await hash(commandFingerprint(c));
+      s = this.load();
+      requireThat(s && !s.deleted, 404, "room_not_found", "Room not found.");
+      actor = this.authorize(s, ws.deserializeAttachment()?.hash);
+      const result = applyCommand(s, actor.playerId, c, fingerprint);
+      if (result.deleted) {
+        const last = this.view(s, actor.playerId);
+        this.persist({ deleted: true, code: s.room.code });
+        ws.send(
+          JSON.stringify({ type: "ack", opId: c.opId, snapshot: last }),
+        );
+        this.deleted();
+        return;
+      }
+      // The storage output gate holds the ack until the SQL write is durable.
+      if (!result.duplicate) this.persist(s);
+      ws.send(
+        JSON.stringify({
+          type: "ack",
+          opId: c.opId,
+          snapshot: this.view(s, actor.playerId),
+        }),
+      );
+      if (!result.duplicate) this.broadcast(s, result.achievement);
+    } catch (e) {
+      const safe =
+        e instanceof RoomError
+          ? e
+          : new RoomError(
+              500,
+              "internal_error",
+              "Room command could not be completed.",
+            );
+      try {
+        ws.send(
+          JSON.stringify({
+            type: "error",
+            ...(typeof c?.opId === "string" && c.opId.length <= 128
+              ? { opId: c.opId }
+              : {}),
+            error: { code: safe.code, message: safe.message },
+            ...(s && !s.deleted && actor && safe.status === 409
+              ? { snapshot: this.view(s, actor.playerId) }
+              : {}),
+          }),
+        );
+        if ([401, 404].includes(safe.status))
+          ws.close(4001, "Room access unavailable");
+        else if (safe.status === 413) ws.close(1009, "Message too large");
+        else if (safe.status === 429) ws.close(4008, "Rate limit exceeded");
+      } catch {}
+    }
+  }
+  async webSocketClose(ws) {
+    try {
+      ws.close(1000, "Closed");
+    } catch {}
+    const s = this.load();
+    if (s && !s.deleted) this.broadcast(s, undefined, ws);
+  }
+  async webSocketError(ws) {
+    try {
+      ws.close(1011, "Reconnect");
+    } catch {}
+    const s = this.load();
+    if (s && !s.deleted) this.broadcast(s, undefined, ws);
+  }
+}
+export default { fetch: routeRoomRequest };

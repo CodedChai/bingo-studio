@@ -1,0 +1,20 @@
+
+.saved-cards-dialog {width:min(620px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto}
+.saved-cards-dialog .dialog-heading {gap:12px}
+.saved-cards-dialog .dialog-heading h2 {min-width:0;overflow-wrap:anywhere}
+#saved-card-form {display:grid;gap:10px;margin:20px 0}
+#saved-card-form label {font-size:13px;font-weight:700}
+#saved-card-name {width:100%;min-width:0;box-sizing:border-box;border:1px solid #c9cec1;border-radius:7px;padding:12px;font:inherit;background:#fff;color:#24352c}
+#saved-card-form .button {justify-self:start;max-width:100%;white-space:normal}
+#saved-cards-list {display:grid;gap:12px}
+.saved-card {border:1px solid #d5dacd;border-radius:9px;padding:14px;min-width:0;background:#f7f8f2}
+.saved-card h3 {margin:0 0 6px;font-size:17px;overflow-wrap:anywhere}
+.saved-card p {margin:0 0 12px;overflow-wrap:anywhere}
+.saved-card-actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.saved-card-actions .button {white-space:normal;max-width:100%}
+#saved-cards-error {overflow-wrap:anywhere}
+#saved-cards-alternatives:not([hidden]) {display:grid;gap:16px;border-top:1px solid #d5dacd;padding-top:18px;margin-top:20px}
+#saved-cards-alternatives p {margin:0;overflow-wrap:anywhere}
+.saved-card-choice:not([hidden]) {display:grid;gap:7px}
+.saved-card-choice .button {justify-self:start;white-space:normal;max-width:100%;min-height:44px}
+@media(max-width:500px){.saved-cards-dialog {padding:20px}.saved-card-actions .button {flex:1}.saved-cards-dialog .dialog-actions {margin-top:20px}}

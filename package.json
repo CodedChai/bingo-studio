@@ -1,0 +1,21 @@
+{
+  "name": "bingo-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --experimental-test-isolation=none web/*.test.js scripts/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "go run .",
+    "test:rooms": "vitest run --config vitest.rooms.config.js",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=\"${PLAYWRIGHT_BROWSERS_PATH:-${TMPDIR:-$HOME/.hermes/cache/scratch}/bingo-playwright}\" playwright test",
+    "dev:rooms": "WRANGLER_SEND_METRICS=false WRANGLER_REGISTRY_PATH=\"${TMPDIR:-$HOME/.hermes/cache/scratch}/bingo-studio-rooms-registry\" wrangler dev --local --config worker/wrangler.local.jsonc --port 8787 --persist-to \"${TMPDIR:-$HOME/.hermes/cache/scratch}/bingo-studio-rooms-local\"",
+    "dev:pages:rooms": "WRANGLER_SEND_METRICS=false WRANGLER_REGISTRY_PATH=\"${TMPDIR:-$HOME/.hermes/cache/scratch}/bingo-studio-rooms-registry\" wrangler pages dev dist --port 8788 --binding ALLOWED_ORIGINS=http://localhost:8788,http://127.0.0.1:8788 --binding ALLOW_INSECURE_LOCAL=true --persist-to \"${TMPDIR:-$HOME/.hermes/cache/scratch}/bingo-studio-pages-local\""
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@playwright/test": "1.65.2",
+    "pdf-lib": "1.17.1",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
+  }
+}
