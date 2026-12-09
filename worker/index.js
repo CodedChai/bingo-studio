@@ -19,7 +19,7 @@ import {
 } from "./http.js";
 const SESSION_AGE = 90 * 24 * 60 * 60;
 // Rooms expire after 30 days without a create, join, recovery, live connection or applied command.
-export const INACTIVITY_MS = 30 * 24 * 60 * 60 * 1000;
+const INACTIVITY_MS = 30 * 24 * 60 * 60 * 1000;
 function token() {
   const b = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...b))
