@@ -43,7 +43,9 @@ npm run build
 
 Upload the **contents of `dist/`** (or `bingo-studio-cloudflare.zip`, with `index.html` at its root) to a Cloudflare Pages Direct Upload project. Choose a project name; Cloudflare supplies the HTTPS `*.pages.dev` URL. A custom domain is optional. The app makes no external requests and uses no billable backend features.
 
-To update the existing deployment:
+Pushes to `main` deploy automatically via `.github/workflows/deploy.yml` (tests, build, then `wrangler pages deploy`). It needs the repository secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit permission) and `CLOUDFLARE_ACCOUNT_ID`. It does not deploy the room Worker.
+
+To update the existing deployment manually:
 
 ```sh
 npm ci
