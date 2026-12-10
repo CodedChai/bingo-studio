@@ -70,7 +70,8 @@ The same files also work on GitHub Pages or any ordinary static HTTPS host, incl
 - The editing preview uses the same actual SVG artwork as PNG/print exports. Poster fonts are bundled and outlined so downloads retain the intended typography without network font requests.
 - Shuffle; undo and redo; explicit confirmation before clearing or loading an example. Outside text fields, use Ctrl/Cmd+Shift+Z or Ctrl+Y to redo. Undo/redo history is session-local, holds up to 30 edits, and a genuine new edit clears redo history.
 - Draft autosave on this browser/device only. It does not sync across devices or players. Reloading preserves the draft; undo history is session-only.
-- Save a 1600×1900 PNG for sharing, or Print / PDF for a single A4/Letter-safe card. Empty squares remain empty. Your browser may add print headers/footers; switch them off in the print dialog if enabled.
+- Prefilled card links: `/#title=Oscars%202027&items=First%20square|Second%20square` opens that card in the editor (optional `size=3|4|5`, `free=1|0`, `theme=<id>`; query strings work too). Handy for sharing a template or for AI assistants building a card for someone. If the visitor already has a draft, they confirm first and can undo.
+- Save a 1600×1900 PNG for sharing, or Print / PDF for a single A4/Letter-safe card. Empty squares remain empty. Downloads and prints carry the site address small in the footer (`SITE_HOST` in `web/core.js`; update it with the CSP and `robots.txt`/`sitemap.xml`/OG tags if the domain changes). Your browser may add print headers/footers; switch them off in the print dialog if enabled.
 - Keyboard labels/focus styles, native modal dialogs with focus trapping and selection restoration, reduced-motion support, and no third-party requests or tracking.
 
 For long predictions, shorter wording stays more readable. The core export fits up to 200 characters per square.

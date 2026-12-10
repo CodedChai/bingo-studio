@@ -143,6 +143,24 @@ export function getCardLayout(value) {
   return { title:{x:135,y:176,width:1330,height:154}, grid:{x:105,y:390,width:1390,height:1390} };
 }
 
+// Public address printed small on downloaded and printed cards, so a shared
+// image leads back to the app. Update this when the site moves to a custom domain.
+export const SITE_HOST = "bingo-studio-adb.pages.dev";
+
+// Baselines that sit level with each poster's own footer line.
+const CREDIT_BASELINE = { pixel: 1871, western: 1875, casino: 1869 };
+
+// Adds the site credit to an exported card. The in-app preview stays clean.
+export function withSiteCredit(svg, value) {
+  const theme = parseDraft(value).theme,
+    art = Object.hasOwn(ART_PALETTES, theme),
+    color = THEMES[theme].muted,
+    y = art ? CREDIT_BASELINE[theme] ?? 1882 : 1844;
+  const credit = `<text data-site-credit="" x="800" y="${y}" text-anchor="middle" fill="${color}" fill-opacity="0.85" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="2">${escapeXML(SITE_HOST)}</text>`;
+  const end = svg.lastIndexOf("</svg>");
+  return end < 0 ? svg : svg.slice(0, end) + credit + svg.slice(end);
+}
+
 export function cardSVG(value, { marked = false } = {}) {
   const state = parseDraft(value),
     palette = THEMES[state.theme];

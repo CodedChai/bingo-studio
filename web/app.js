@@ -5,6 +5,7 @@ import {
   importList,
   cardSVG,
   getCardLayout,
+  withSiteCredit,
 } from "./core.js";
 import {
   countFilled,
@@ -14,12 +15,13 @@ import {
   importStats,
   limitText,
 } from "./editor.js";
-import { getThemeOption, placeCardOverlays } from "./theme-options.js";
+import { getThemeOption, placeCardOverlays, themeOptions } from "./theme-options.js";
 import { loadThemeFonts } from "./theme-fonts.js";
 import { RoomEditorIsolation, patchRoomFields } from "./room-editor.js";
 import { EditHistory } from "./edit-history.js";
 import { createSolo, toggleSolo, readSolo } from "./solo-play.js";
 import { markedCardSVG } from "./room-art.js";
+import { readCardLink } from "./card-link.js";
 import { mountRooms } from "./rooms.js";
 import { mountSavedCards } from "./saved-cards-ui.js";
 import { mountUIMotion } from "./ui-motion.js";
@@ -193,9 +195,10 @@ function updateMeta() {
       ? "Looking good. Save a crisp image or a print-ready PDF."
       : `${total - filled} empty ${total - filled === 1 ? "square will" : "squares will"} stay blank. Keep adding, or save it as is.`;
 }
-function createCardNode(prefix) {
+function createCardNode(prefix, { credit = false } = {}) {
+  const svg = currentSVG(prefix);
   const parsed = new DOMParser().parseFromString(
-    currentSVG(prefix),
+    credit ? withSiteCredit(svg, state) : svg,
     "image/svg+xml",
   );
   if (parsed.querySelector("parsererror"))
@@ -530,7 +533,7 @@ function downloadBlob(blob, name) {
 function svgImage() {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(
-      new Blob([currentSVG("download")], { type: "image/svg+xml;charset=utf-8" }),
+      new Blob([withSiteCredit(currentSVG("download"), state)], { type: "image/svg+xml;charset=utf-8" }),
     );
     const image = new Image();
     image.onload = () => resolve({ image, url });
@@ -796,7 +799,7 @@ $("#download").addEventListener("click", async () => {
 });
 function preparePrint() {
   // Current synchronous artwork, with IDs isolated from the editing preview.
-  $("#print-target").replaceChildren(createCardNode("print"));
+  $("#print-target").replaceChildren(createCardNode("print", { credit: true }));
 }
 window.addEventListener("beforeprint", preparePrint);
 $("#print").addEventListener("click", () => {
@@ -894,3 +897,24 @@ mountRooms({
   notify: toast,
   confirm: (heading,copy,label,action) => confirmAction(heading,copy,label,action),
 });
+// A prefilled card link (#title=…&items=…) opens that card in the editor.
+function openCardLink() {
+  const link = readCardLink(location.href, { themes: themeOptions.map((t) => t.id), fallbackTheme: state.theme });
+  if (!link || roomHooks) return;
+  window.history.replaceState(null, "", link.cleanURL);
+  const extra = link.dropped ? ` ${link.dropped} more ${link.dropped === 1 ? "square didn't" : "squares didn't"} fit.` : "";
+  const run = () => {
+    leaveSolo();
+    apply(link.draft, `Card loaded. Make it your own.${extra}`);
+  };
+  if (hasContent(state) && JSON.stringify(parseDraft(state)) !== JSON.stringify(link.draft))
+    confirmAction(
+      "Open this card?",
+      "This replaces your current title and squares with the card from the link. You can undo it.",
+      "Open card",
+      run,
+    );
+  else run();
+}
+openCardLink();
+window.addEventListener("hashchange", openCardLink);

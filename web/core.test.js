@@ -259,3 +259,13 @@ test("shuffle uses crypto, retries biased draws, and fails honestly without cryp
     Object.defineProperty(globalThis, "crypto", original);
   }
 });
+
+test("exported cards carry the site address; the plain card art does not", async () => {
+  const { cardSVG, withSiteCredit, SITE_HOST } = await import("./core.js");
+  for (const theme of ["ink", "neon", "casino"]) {
+    const draft = { title: "T", size: 3, theme, free: false, cells: Array(9).fill("x") };
+    const plain = cardSVG(draft), credited = withSiteCredit(plain, draft);
+    assert.ok(!plain.includes(SITE_HOST));
+    assert.ok(credited.includes(`>${SITE_HOST}</text></svg>`));
+  }
+});
