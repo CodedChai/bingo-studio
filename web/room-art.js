@@ -19,7 +19,7 @@ export function markGeometry(value,marks=[]) {
   return draft.cells.flatMap((text,index)=>((index===center || (marks[index]===true && text.trim())) ? [{index,x:grid.x+index%draft.size*w+8,y:grid.y+Math.floor(index/draft.size)*h+8,width:w-16,height:h-16}] : []));
 }
 export function markedCardSVG(card,{prefix='room-card'}={}) {
-  const display=card.redacted ? {...card.draft, title:'Hidden until start', cells:card.occupied.map(filled=>filled?'Hidden':'Empty')} : card.draft;
+  const display=card.redacted ? {...card.draft, title:'Hidden until start', cells:card.occupied.map(filled=>filled?'•':'')} : card.draft;
   const draft=parseDraft(display), boxes=markGeometry(draft,card.marks),winning=new Set((card.winningLines || []).flat());
   // The dark cell backgrounds need the concept's pale-gold ink; the other
   // themes have light cells, including Afterhours' cream squares.
