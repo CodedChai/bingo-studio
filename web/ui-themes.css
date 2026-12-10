@@ -178,7 +178,21 @@
   .site-header {
     position: relative;
   }
+  /* In a room the header is a single row with the actions; sit inline. */
+  body:has(#room-shell:not([hidden])) .ui-theme-open {
+    position: static;
+    margin-left: auto;
+  }
   .ui-theme-options {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 360px) {
+  body:has(#room-shell:not([hidden])) .site-header {
+    gap: 2px;
+  }
+  body:has(#room-shell:not([hidden])) .ui-theme-open {
+    min-width: 40px;
+    width: 40px;
   }
 }
