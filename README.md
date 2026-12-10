@@ -2,7 +2,7 @@
 
 Make phrase-based prediction cards for gaming showcases, watch parties, and anything worth calling out. Edit the squares directly, or paste a whole list. Choose a 3×3, 4×4, or 5×5 card, shuffle, and download a PNG or use Print / Save as PDF.
 
-This is a **static, browser-only application**. No user accounts, backend API, analytics, remotely hosted fonts, runtime package installation, or build step are required to run the app. Wrangler is a development/deployment-only dependency. Poster typography uses a bundled OpenType.js parser and licensed, renamed subset fonts; their source notices are included in `web/vendor/`. Draft data stays in the browser; exporting does not upload the card. A hosted deployment serves the application files publicly unless you configure access restrictions, so do not mistake a hard-to-guess URL for access control.
+This is a **static, browser-only application**. No user accounts, backend API, remotely hosted fonts, runtime package installation, or build step are required to run the app. Wrangler is a development/deployment-only dependency. Poster typography uses a bundled OpenType.js parser and licensed, renamed subset fonts; their source notices are included in `web/vendor/`. Draft data stays in the browser; exporting does not upload the card. A hosted deployment serves the application files publicly unless you configure access restrictions, so do not mistake a hard-to-guess URL for access control.
 
 ## Run locally
 
@@ -72,7 +72,7 @@ The same files also work on GitHub Pages or any ordinary static HTTPS host, incl
 - Draft autosave on this browser/device only. It does not sync across devices or players. Reloading preserves the draft; undo history is session-only.
 - Prefilled card links: `/#title=Oscars%202027&items=First%20square|Second%20square` opens that card in the editor (optional `size=3|4|5`, `free=1|0`, `theme=<id>`; query strings work too). Handy for sharing a template or for AI assistants building a card for someone. If the visitor already has a draft, they confirm first and can undo.
 - Save a 1600×1900 PNG for sharing, or Print / PDF for a single A4/Letter-safe card. Empty squares remain empty. Downloads and prints carry the site address small in the footer (`SITE_HOST` in `web/core.js`; update it with the CSP and `robots.txt`/`sitemap.xml`/OG tags if the domain changes). Your browser may add print headers/footers; switch them off in the print dialog if enabled.
-- Keyboard labels/focus styles, native modal dialogs with focus trapping and selection restoration, reduced-motion support, and no third-party requests or tracking.
+- Keyboard labels/focus styles, native modal dialogs with focus trapping and selection restoration, reduced-motion support, and no cookies or cross-site tracking. The hosted site uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) (cookieless page-view counts, enabled in the Pages project's Metrics tab and injected by Cloudflare at deploy); the CSP allows its beacon script from `static.cloudflareinsights.com` and it reports to the same origin. Card contents are never sent anywhere.
 
 For long predictions, shorter wording stays more readable. The core export fits up to 200 characters per square.
 
