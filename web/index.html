@@ -16,6 +16,8 @@
     <link rel="stylesheet" href="./saved-cards.css" />
     <link rel="stylesheet" href="./dialog-viewport.css" />
     <link rel="stylesheet" href="./ui-motion.css" />
+    <link rel="stylesheet" href="./ui-themes.css" />
+    <script src="./ui-theme-boot.js"></script>
     <script src="./app.js" type="module"></script>
   </head>
   <body>
@@ -56,6 +58,7 @@
         <symbol id="i-check" viewBox="0 0 24 24">
           <path d="m5 12 4 4L19 6" />
         </symbol>
+        <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.5-4-8.2-9-8.2Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></symbol>
         <symbol id="i-close" viewBox="0 0 24 24">
           <path d="m6 6 12 12M6 18 18 6" />
         </symbol>
@@ -71,6 +74,7 @@
         >Bingo<span class="brand-light">Studio</span
         ><span class="brand-dot">.</span></a
       >
+      <button id="ui-theme-open" class="icon-button ui-theme-open" type="button" aria-haspopup="dialog" aria-controls="ui-theme-dialog" aria-label="App colors" title="App colors"><svg class="icon" aria-hidden="true"><use href="#i-palette" /></svg></button>
       <div class="header-actions" role="group" aria-label="Studio actions">
         <button id="saved-cards-open" class="button subtle" type="button" aria-haspopup="dialog" aria-controls="saved-cards-dialog"><svg class="icon" aria-hidden="true"><use href="#i-cards" /></svg>Saved cards</button>
         <button id="play-friends" class="button subtle" type="button" aria-haspopup="dialog" aria-controls="room-entry"><svg class="icon" aria-hidden="true"><use href="#i-people" /></svg>Play with friends</button>
@@ -247,6 +251,17 @@
         ><span>Standalone cards stay in your browser.</span>
       </footer>
     </main>
+    <dialog id="ui-theme-dialog" aria-labelledby="ui-theme-dialog-title">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">APP COLORS</p>
+          <h2 id="ui-theme-dialog-title">Paint the studio.</h2>
+        </div>
+        <button type="button" class="icon-button dialog-close" aria-label="Close app colors"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+      </div>
+      <p class="dialog-copy">Changes the studio around your card. Your card keeps its own theme. Saved on this device.</p>
+      <div id="ui-theme-options" class="ui-theme-options" role="group" aria-label="App color schemes"></div>
+    </dialog>
     <dialog id="theme-dialog" aria-labelledby="theme-dialog-title">
       <div class="dialog-heading">
         <div>

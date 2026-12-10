@@ -24,6 +24,7 @@ import { mountRooms } from "./rooms.js";
 import { mountSavedCards } from "./saved-cards-ui.js";
 import { mountUIMotion } from "./ui-motion.js";
 import { mountDialogViewport } from "./dialog-viewport.js";
+import { mountUiThemes } from "./ui-themes.js";
 const $ = (s) => document.querySelector(s);
 const key = "bingo-studio.draft.v1";
 
@@ -38,6 +39,7 @@ let state = emptyDraft(),
   roomHooks = null;
 const history = new EditHistory();
 mountDialogViewport();
+mountUiThemes();
 const uiMotion = mountUIMotion();
 try {
   const raw = localStorage.getItem(key);

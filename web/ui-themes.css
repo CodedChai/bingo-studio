@@ -1,0 +1,184 @@
+/* App-wide color schemes. Each scheme sets a few base colors; the shared
+   block below derives the rest. The default scheme lives in style.css. */
+:root[data-ui] {
+  --on-green: var(--on-accent);
+  --orange-hover: color-mix(in srgb, var(--orange), var(--ink) 18%);
+  --focus: var(--orange);
+  --selection-bg: color-mix(in srgb, var(--green) 38%, var(--bg));
+  --selection-ink: var(--ink);
+  --dialog-bg: var(--surface);
+  --panel: color-mix(in srgb, var(--surface) 55%, var(--bg));
+  --subtle: color-mix(in srgb, var(--ink) 8%, var(--bg));
+  --subtle-hover: color-mix(in srgb, var(--ink) 14%, var(--bg));
+  --border: color-mix(in srgb, var(--ink) 17%, var(--bg));
+  --border-strong: color-mix(in srgb, var(--ink) 26%, var(--bg));
+  --track: color-mix(in srgb, var(--ink) 10%, var(--bg));
+  --canvas: color-mix(in srgb, var(--ink) 7%, var(--bg));
+  --canvas-border: color-mix(in srgb, var(--ink) 13%, var(--bg));
+  --canvas-dot: color-mix(in srgb, var(--ink) 38%, var(--bg));
+  --tint: color-mix(in srgb, var(--green) 11%, var(--bg));
+  --tint-hover: color-mix(in srgb, var(--green) 19%, var(--bg));
+  --tint-strong: color-mix(in srgb, var(--green) 26%, var(--bg));
+  --tint-border: color-mix(in srgb, var(--green) 40%, var(--bg));
+  --step: var(--muted);
+  --footer-ink: var(--muted);
+  --placeholder: color-mix(in srgb, var(--muted) 70%, var(--bg));
+  --success: var(--green);
+  --link-underline: color-mix(in srgb, var(--green) 45%, transparent);
+  --toast-ink: var(--bg);
+  --toast-accent: var(--bg);
+  --warn-bg: color-mix(in srgb, var(--orange) 12%, var(--bg));
+  --warn-border: color-mix(in srgb, var(--orange) 50%, var(--bg));
+  --room-bg: color-mix(in srgb, var(--surface) 50%, var(--bg));
+  --room-border: var(--border);
+  --room-panel: var(--surface);
+  --room-canvas: var(--canvas);
+  --room-canvas-border: var(--canvas-border);
+}
+:root[data-ui="gruvbox-dark"] {
+  color-scheme: dark;
+  --bg: #282828; --surface: #32302f; --field: #1d2021;
+  --ink: #ebdbb2; --muted: #a89984; --line: #3c3836;
+  --orange: #fe8019; --green: #b8bb26; --on-accent: #282828; --error: #fb4934;
+}
+:root[data-ui="gruvbox-light"] {
+  --bg: #fbf1c7; --surface: #f9f5d7; --field: #f9f5d7;
+  --ink: #3c3836; --muted: #7c6f64; --line: #ebdbb2;
+  --orange: #af3a03; --green: #79740e; --on-accent: #fbf1c7; --error: #9d0006;
+}
+:root[data-ui="twilight"] {
+  color-scheme: dark;
+  --bg: #141414; --surface: #1f1f1f; --field: #0c0c0c;
+  --ink: #ececec; --muted: #9b969c; --line: #2a2a2a;
+  --orange: #cda869; --green: #8f9d6a; --on-accent: #141414; --error: #cf6a4c;
+}
+:root[data-ui="nord"] {
+  color-scheme: dark;
+  --bg: #2e3440; --surface: #3b4252; --field: #272c36;
+  --ink: #eceff4; --muted: #a7b1c2; --line: #3b4252;
+  --orange: #88c0d0; --green: #a3be8c; --on-accent: #2e3440; --error: #bf616a;
+}
+:root[data-ui="dracula"] {
+  color-scheme: dark;
+  --bg: #282a36; --surface: #323444; --field: #21222c;
+  --ink: #f8f8f2; --muted: #a6acd0; --line: #383a4a;
+  --orange: #ff79c6; --green: #50fa7b; --on-accent: #282a36; --error: #ff5555;
+}
+:root[data-ui="catppuccin-mocha"] {
+  color-scheme: dark;
+  --bg: #1e1e2e; --surface: #282839; --field: #181825;
+  --ink: #cdd6f4; --muted: #a6adc8; --line: #313244;
+  --orange: #cba6f7; --green: #a6e3a1; --on-accent: #1e1e2e; --error: #f38ba8;
+}
+:root[data-ui="catppuccin-latte"] {
+  --bg: #eff1f5; --surface: #f9fafc; --field: #ffffff;
+  --ink: #4c4f69; --muted: #6c6f85; --line: #dce0e8;
+  --orange: #8839ef; --green: #1e66f5; --on-accent: #ffffff; --error: #d20f39;
+}
+:root[data-ui="solarized-dark"] {
+  color-scheme: dark;
+  --bg: #002b36; --surface: #073642; --field: #00212b;
+  --ink: #93a1a1; --muted: #839496; --line: #0a3c48;
+  --orange: #cb4b16; --green: #2aa198; --on-accent: #fdf6e3; --on-green: #002b36; --error: #dc322f;
+}
+:root[data-ui="solarized-light"] {
+  --bg: #fdf6e3; --surface: #fffbf0; --field: #fffdf7;
+  --ink: #586e75; --muted: #657b83; --line: #eee8d5;
+  --orange: #cb4b16; --green: #268bd2; --on-accent: #fdf6e3; --error: #dc322f;
+}
+
+.ui-theme-open {
+  margin-left: auto;
+  margin-right: 10px;
+}
+#ui-theme-dialog {
+  width: 620px;
+  max-width: calc(100vw - 30px);
+  max-height: calc(100dvh - 30px);
+  overflow: auto;
+  padding: 27px;
+}
+#ui-theme-dialog .dialog-copy {
+  margin-top: 13px;
+}
+.ui-theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.ui-theme-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+}
+.ui-theme-choice:hover {
+  border-color: var(--border-strong);
+  background: var(--subtle);
+}
+.ui-theme-choice[aria-pressed="true"] {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.ui-theme-preview {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 36px;
+  border-radius: 6px;
+  background: var(--p-bg);
+  border: 1px solid color-mix(in srgb, var(--p-ink) 25%, transparent);
+  overflow: hidden;
+}
+.ui-theme-preview i {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+}
+.ui-theme-preview i:nth-child(1) {
+  left: 6px; top: 7px; width: 22px; height: 4px;
+  background: var(--p-ink);
+}
+.ui-theme-preview i:nth-child(2) {
+  left: 6px; top: 18px; width: 15px; height: 11px;
+  background: var(--p-accent);
+}
+.ui-theme-preview i:nth-child(3) {
+  left: 24px; top: 18px; width: 15px; height: 11px;
+  background: var(--p-accent2);
+}
+.ui-theme-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ui-theme-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.ui-theme-copy small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+@media (max-width: 740px) {
+  .ui-theme-open {
+    position: absolute;
+    top: 16px;
+    right: 0;
+    margin: 0;
+  }
+  .site-header {
+    position: relative;
+  }
+  .ui-theme-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

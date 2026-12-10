@@ -60,6 +60,43 @@
     --line: #dedfd5;
     --green: #285644;
     --orange: #c14f30;
+    --on-accent: #fff;
+    --on-green: #fff;
+    --orange-hover: #a94228;
+    --focus: #d77c43;
+    --selection-bg: #d2e4c6;
+    --selection-ink: #233c35;
+    --surface: #fffdf8;
+    --field: #fffef9;
+    --dialog-bg: #faf9f3;
+    --panel: #f7f6ef;
+    --subtle: #edece5;
+    --subtle-hover: #e3e6da;
+    --border: #d8dbd0;
+    --border-strong: #cbd1c2;
+    --track: #e9ebe2;
+    --canvas: #e5e9df;
+    --canvas-border: #dde1d5;
+    --canvas-dot: #829178;
+    --tint: #edf1e5;
+    --tint-hover: #e1e9d9;
+    --tint-strong: #d9e5cd;
+    --tint-border: #bccab8;
+    --step: #7b8173;
+    --footer-ink: #737c73;
+    --placeholder: #a1a69c;
+    --success: #809c69;
+    --error: #a43f27;
+    --toast-ink: #fffef6;
+    --toast-accent: #d7ecbd;
+    --link-underline: #8b9e8370;
+    --warn-bg: #fff5e8;
+    --warn-border: #d6a56e;
+    --room-bg: #fbf8f1;
+    --room-border: #e3dbcf;
+    --room-panel: #fffdf9;
+    --room-canvas: #f3eee5;
+    --room-canvas-border: #eee4d7;
     --font: Arial, Helvetica, sans-serif;
   }
   body {
@@ -82,15 +119,15 @@
   a:focus-visible,
   input:focus-visible,
   textarea:focus-visible {
-    outline: 3px solid #d77c43;
+    outline: 3px solid var(--focus);
     outline-offset: 4px;
   }
   button:disabled {
     opacity: 0.4;
   }
   ::selection {
-    background: #d2e4c6;
-    color: #233c35;
+    background: var(--selection-bg);
+    color: var(--selection-ink);
   }
   .icon {
     width: 19px;
@@ -127,7 +164,7 @@
     color: var(--muted);
   }
   .step-label {
-    color: #7b8173;
+    color: var(--step);
     margin-bottom: 17px;
   }
   h1,
@@ -218,8 +255,8 @@
     margin: 0 0 14px;
   }
   .paper-wrap {
-    background: #e5e9df;
-    border: 1px solid #dde1d5;
+    background: var(--canvas);
+    border: 1px solid var(--canvas-border);
     border-radius: 12px;
     padding: 28px 43px 32px;
     overflow: hidden;
@@ -240,7 +277,7 @@
     inset: 0;
     pointer-events: none;
     opacity: 0.25;
-    background-image: radial-gradient(#829178 0.65px, transparent 0.65px);
+    background-image: radial-gradient(var(--canvas-dot) 0.65px, transparent 0.65px);
     background-size: 8px 8px;
   }
   .card {
@@ -283,8 +320,8 @@
     gap: 8px;
   }
   .card-edit-actions .icon-button {
-    background: #edece5;
-    border: 1px solid #d8dbd0;
+    background: var(--subtle);
+    border: 1px solid var(--border);
   }
   .export-hint {
     margin-bottom: 24px;
@@ -299,7 +336,7 @@
     justify-content: space-between;
     padding: 22px 0 32px;
     font-size: 11px;
-    color: #737c73;
+    color: var(--footer-ink);
   }
 }
 @layer components {
@@ -346,12 +383,12 @@
     justify-content: center;
     width: 120px;
     height: 120px;
-    border: 1px solid #b9c5b4;
+    border: 1px solid var(--tint-border);
     border-radius: 50%;
-    outline: 1px solid #d6ddce;
+    outline: 1px solid var(--border);
     outline-offset: 5px;
     transform: rotate(10deg);
-    background: #edf0e5;
+    background: var(--tint);
   }
   .intro-stamp span {
     font-size: 8px;
@@ -389,15 +426,15 @@
     box-shadow: 0 2px 5px #233c3510;
   }
   .paste-button {
-    border: 1px solid #bccab8;
-    background: #edf1e5;
+    border: 1px solid var(--tint-border);
+    background: var(--tint);
     width: 100%;
     justify-content: flex-start;
     font-size: 13px;
     padding-left: 13px;
   }
   .paste-button:hover {
-    background: #e1e9d9;
+    background: var(--tint-hover);
   }
   .paste-button .arrow {
     margin-left: auto;
@@ -405,24 +442,24 @@
   }
   .primary {
     background: var(--orange);
-    color: #fff;
+    color: var(--on-accent);
   }
   .primary:not(:disabled):hover {
-    background: #a94228;
+    background: var(--orange-hover);
   }
   .subtle {
-    background: #edece5;
-    border: 1px solid #d8dbd0;
+    background: var(--subtle);
+    border: 1px solid var(--border);
   }
   .subtle:not(:disabled):hover {
-    background: #e3e6da;
+    background: var(--subtle-hover);
   }
   .text-button {
     padding: 10px 0;
     font-size: 11px;
     color: var(--green);
     text-decoration: underline;
-    text-decoration-color: #8b9e8370;
+    text-decoration-color: var(--link-underline);
     text-underline-offset: 3px;
     min-height: 40px;
   }
@@ -441,7 +478,7 @@
     border-radius: 7px;
   }
   .icon-button:not(:disabled):hover {
-    background: #e3e6da;
+    background: var(--subtle-hover);
   }
   .muted {
     color: var(--muted);
@@ -461,7 +498,7 @@
   }
   .segmented {
     display: flex;
-    background: #e9ebe2;
+    background: var(--track);
     border-radius: 7px;
     padding: 4px;
     gap: 4px;
@@ -475,7 +512,7 @@
     color: var(--muted);
   }
   .segmented button[aria-pressed="true"] {
-    background: #fffdf8;
+    background: var(--surface);
     box-shadow: 0 1px 4px #243c3514;
     color: var(--ink);
     font-weight: 700;
@@ -553,7 +590,7 @@
   }
   .switch {
     display: block;
-    background: #c9cec2;
+    background: var(--border-strong);
     border-radius: 18px;
     width: 34px;
     height: 20px;
@@ -564,7 +601,7 @@
   .switch::after {
     content: "";
     display: block;
-    background: #fffdf8;
+    background: var(--surface);
     width: 14px;
     height: 14px;
     border-radius: 50%;
@@ -579,7 +616,7 @@
     transform: translateX(14px);
   }
   .toggle-row input:focus-visible + .switch {
-    outline: 3px solid #d77c43;
+    outline: 3px solid var(--focus);
     outline-offset: 4px;
   }
   .toggle-row:has(input:disabled) {
@@ -603,7 +640,7 @@
   .saved-dot {
     width: 5px;
     height: 5px;
-    background: #809c69;
+    background: var(--success);
     border-radius: 50%;
     flex-shrink: 0;
   }
@@ -618,7 +655,7 @@
   .progress-track {
     width: 52px;
     height: 3px;
-    background: #dde1d5;
+    background: var(--canvas-border);
     border-radius: 3px;
     overflow: hidden;
   }
@@ -831,7 +868,7 @@
   }
   .keycap {
     display: inline-block;
-    border: 1px solid #d3d8cc;
+    border: 1px solid var(--border);
     border-radius: 3px;
     padding: 1px 4px;
     font-size: 8px;
@@ -840,7 +877,7 @@
     padding: 0 4px;
   }
   .print-button {
-    border: 1px solid #cccfbf;
+    border: 1px solid var(--border-strong);
     min-width: 122px;
     background: transparent;
   }
@@ -856,7 +893,7 @@
     bottom: 25px;
     transform: translateX(-50%);
     background: var(--ink);
-    color: #fffef6;
+    color: var(--toast-ink);
     box-shadow: 0 5px 20px #0002;
     border-radius: 9px;
     padding: 13px 19px;
@@ -866,7 +903,7 @@
     width: max-content;
   }
   .toast button {
-    color: #d7ecbd;
+    color: var(--toast-accent);
     font-weight: 700;
     text-decoration: underline;
     margin-left: 14px;
@@ -874,12 +911,12 @@
     font-size: inherit;
   }
   dialog {
-    border: 1px solid #cbd1c2;
+    border: 1px solid var(--border-strong);
     border-radius: 14px;
     box-shadow: 0 30px 100px #233c3535;
     max-width: min(540px, calc(100vw - 30px));
     width: 540px;
-    background: #faf9f3;
+    background: var(--dialog-bg);
     color: var(--ink);
     padding: 27px;
   }
@@ -918,9 +955,9 @@
     line-height: 1.7;
     width: 100%;
     padding: 15px;
-    border: 1px solid #cbd1c2;
+    border: 1px solid var(--border-strong);
     border-radius: 7px;
-    background: #fffef9;
+    background: var(--field);
     color: var(--ink);
     min-height: 210px;
     resize: vertical;
@@ -937,7 +974,7 @@
     padding-right: 12px;
   }
   #paste-text::placeholder {
-    color: #a1a69c;
+    color: var(--placeholder);
   }
   .paste-meta {
     display: flex;
@@ -954,7 +991,7 @@
     margin-top: 22px;
   }
   .error-message {
-    color: #a43f27;
+    color: var(--error);
     font-size: 12px;
     margin-top: 12px;
   }
@@ -1086,7 +1123,7 @@
     body:not(:has(#room-shell:not([hidden]))) #play-friends {
       background: var(--green);
       border-color: var(--green);
-      color: #fff;
+      color: var(--on-green);
     }
     body:not(:has(#room-shell:not([hidden]))) main {
       padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -1371,7 +1408,7 @@
 
 /* Solo play uses the card overlay controls while keeping editor help out of view. */
 .solo-playing .canvas-help { display: none; }
-#solo-panel:not([hidden]) { margin: 0 0 14px; padding: 14px; border: 1px solid #d8dbd0; border-radius: 10px; background: #f7f6ef; }
+#solo-panel:not([hidden]) { margin: 0 0 14px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
 #solo-panel p { margin: 0 0 8px; }
 #solo-panel button { margin: 2px 4px 0 0; }
 
