@@ -37,7 +37,8 @@ test("ships all approved theme code, artwork thumbnails, and third-party license
       "asset:" + name,
     );
   assert.ok(STATIC_FILES.includes("theme-art.js"));
-  assert.ok(STATIC_FILES.includes("theme-font-data.js"));
+  assert.ok(STATIC_FILES.includes("theme-font-manifest.js"));
+  assert.ok(STATIC_FILES.filter((n) => /^fonts\/[a-z]+\.[0-9a-f]{10}\.ttf$/.test(n)).length === 7);
   for (const id of ["neon", "manga", "afterhours", "blueprint", "bubblegum", "space", "diner", "pixel", "beach", "spooky", "western", "sweater", "torii", "deepsea", "crayon", "casino"])
     assert.ok(STATIC_FILES.includes(`theme-thumbnails/${id}.webp`));
   assert.ok(STATIC_FILES.some((n) => n.includes("LICENSE")));
@@ -46,7 +47,7 @@ test("ships all approved theme code, artwork thumbnails, and third-party license
 
 test("fails before publishing if a generated asset is missing", async (t) => {
   const root = await fixture(t);
-  await rm(join(root, "web", "theme-font-data.js"));
+  await rm(join(root, "web", "theme-font-manifest.js"));
   await assert.rejects(buildStatic(root), /missing|ENOENT/i);
 });
 
@@ -89,4 +90,22 @@ test("rejects symlinked output roots instead of writing outside dist", async (t)
   await mkdir(join(root, "outside-output"));
   await symlink(join(root, "outside-output"), join(root, "dist"));
   await assert.rejects(buildStatic(root), /symbolic|symlink/i);
+});
+
+test("index.html modulepreloads exactly the app's static import graph", async () => {
+  const web = new URL("../web/", import.meta.url);
+  const seen = new Set(), graph = [];
+  async function walk(file) {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const source = await readFile(new URL(file, web), "utf8");
+    for (const m of source.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*["'](\.\/[^"']+)["']/gms))
+      await walk(new URL(m[1], new URL(file, web)).pathname.slice(web.pathname.length));
+    graph.push(file);
+  }
+  await walk("app.js");
+  const html = await readFile(new URL("index.html", web), "utf8");
+  const preloaded = [...html.matchAll(/<link rel="modulepreload" href="\.\/([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(new Set(preloaded), new Set(graph.filter((f) => f !== "app.js")));
+  for (const file of preloaded) assert.ok(STATIC_FILES.includes(file), `${file} is preloaded but not shipped`);
 });

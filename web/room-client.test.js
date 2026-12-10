@@ -226,3 +226,19 @@ test('a duplicate ACK may clear the acknowledged copy when there was no newer lo
   f.message({type:'ack',opId:ws.sent[0].opId,snapshot:snapshot(3)});await saving;
   assert.equal(sync.pending,null);assert.equal(sync.conflict,null);sync.dispose();f.client.stop();
 });
+test('resume resyncs at once when offline or after a long absence, but not after a quick tab switch',async()=>{
+  const f=fixture(); await f.client.start(); f.open();
+  const snapshotFetches=()=>f.requests.filter(([url])=>!url.endsWith('/commands')).length;
+  assert.equal(snapshotFetches(),1);
+  f.client.resume({awayMs:2000}); await tick();
+  assert.equal(snapshotFetches(),1,'a connected socket after a short absence is kept');
+  f.client.resume({awayMs:60000}); await tick();
+  assert.equal(snapshotFetches(),2,'a long absence rebuilds the connection even if it looks open');
+  assert.equal(f.sockets.length,2);
+  f.sockets.at(-1).onclose(); assert.ok(f.client.attempt>0);
+  f.client.resume(); await tick();
+  assert.equal(snapshotFetches(),3,'offline skips the backoff wait');
+  assert.equal(f.client.attempt,0);
+  f.client.stop(); f.client.resume({awayMs:Infinity}); await tick();
+  assert.equal(snapshotFetches(),3,'a stopped client stays stopped');
+});

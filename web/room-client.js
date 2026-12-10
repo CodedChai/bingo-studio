@@ -76,6 +76,16 @@ export class RoomClient {
     this.reconnectTimer=this.setTimer(()=>this.reconnect().catch(()=>{}),delay);
     if(allowHTTP) this.pump();
   }
+  // Called when the page becomes visible or the device comes back online.
+  // Phones suspend sockets in the background (often without a close event),
+  // so skip any backoff wait and resync now. After a long absence, rebuild the
+  // connection even if it still looks open: it is often silently dead.
+  resume({awayMs=0}={}) {
+    if(this.stopped || !this.snapshot) return;
+    if(this.connected && awayMs<15000) return;
+    this.attempt=0;
+    this.reconnect().catch(()=>{});
+  }
   async reconnect() {
     if(this.stopped) return;
     this.clearTimer(this.reconnectTimer);this.clearTimer(this.connectTimer);this.clearTimer(this.ackTimer);

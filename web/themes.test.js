@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import opentype from './vendor/opentype.js';
-import { FONT_DATA } from './theme-font-data.js';
 import * as core from './core.js';
 import { getThemeFont } from './theme-fonts.js';
 
@@ -156,7 +155,7 @@ test('font manifest is licensed, renamed, complete and Node-safe; HTML registrat
   for (const item of FONT_MANIFEST) {
     assert.ok(item.source && item.license && item.bytes > 1000);
     assert.ok(!item.family.match(/Lato|DejaVu|Bitstream|Vera/));
-    const bytes = Buffer.from(FONT_DATA[item.id], 'base64');
+    const bytes = readFileSync(new URL('./fonts/'+item.file, import.meta.url));
     assert.equal(bytes.length, item.bytes);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), item.sha256);
     const parsed = opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));

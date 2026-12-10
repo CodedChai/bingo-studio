@@ -33,6 +33,30 @@
     <link rel="stylesheet" href="./ui-themes.css" />
     <script src="./ui-theme-boot.js"></script>
     <script src="./app.js" type="module"></script>
+    <!-- Flatten the module import waterfall: fetch the whole graph in parallel. -->
+    <link rel="modulepreload" href="./theme-font-manifest.js" />
+    <link rel="modulepreload" href="./theme-fonts.js" />
+    <link rel="modulepreload" href="./theme-art-shapes.js" />
+    <link rel="modulepreload" href="./theme-art-extra.js" />
+    <link rel="modulepreload" href="./theme-art.js" />
+    <link rel="modulepreload" href="./draft-model.js" />
+    <link rel="modulepreload" href="./core.js" />
+    <link rel="modulepreload" href="./editor.js" />
+    <link rel="modulepreload" href="./theme-options.js" />
+    <link rel="modulepreload" href="./room-editor.js" />
+    <link rel="modulepreload" href="./edit-history.js" />
+    <link rel="modulepreload" href="./solo-play.js" />
+    <link rel="modulepreload" href="./covers.js" />
+    <link rel="modulepreload" href="./room-art.js" />
+    <link rel="modulepreload" href="./card-link.js" />
+    <link rel="modulepreload" href="./room-client.js" />
+    <link rel="modulepreload" href="./room-motion.js" />
+    <link rel="modulepreload" href="./rooms.js" />
+    <link rel="modulepreload" href="./saved-cards.js" />
+    <link rel="modulepreload" href="./saved-cards-ui.js" />
+    <link rel="modulepreload" href="./ui-motion.js" />
+    <link rel="modulepreload" href="./dialog-viewport.js" />
+    <link rel="modulepreload" href="./ui-themes.js" />
   </head>
   <body>
     <svg

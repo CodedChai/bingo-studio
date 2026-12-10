@@ -2,6 +2,7 @@ import { RoomClient, RoomDraftSync, roomRequest, ownPlayer, captureRoomRoute } f
 import { fitRoomDraft, roomEditorPolicy, toggleRoomReady } from './room-editor.js';
 import { markedCardSVG } from './room-art.js';
 import { RoomMotion } from './room-motion.js';
+import { onThemeFontsChange, themeFontsGeneration } from './theme-fonts.js';
 
 const $ = selector => document.querySelector(selector);
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -14,7 +15,7 @@ function svgNode(card,prefix,seed) {
   return document.importNode(parsed.documentElement,true);
 }
 function renderArt(target,card,prefix,seed='') {
-  const stamp=JSON.stringify(card)+seed;
+  const stamp=JSON.stringify(card)+seed+':'+themeFontsGeneration();
   if(target._roomStamp===stamp) return;
   target.replaceChildren(svgNode(card,prefix,seed));target._roomStamp=stamp;
 }
@@ -34,6 +35,21 @@ export function mountRooms(editor) {
   let generatedCode='',routeGeneration=0,entryBusy=false,cacheKey=null,restored=false,previousRound=null,markUndo=null;
   const galleries=new Map(),members=new Map(),markDesired=new Map();
   const motion=new RoomMotion({emit:motionEvent});
+  // Resync as soon as a phone is unlocked, the tab returns, or the network is back.
+  let hiddenAt=document.visibilityState==='hidden'?Date.now():0;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden') {hiddenAt=Date.now();return;}
+    const awayMs=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;
+    client?.resume({awayMs});
+  });
+  window.addEventListener('online',()=>client?.resume({awayMs:Infinity}));
+  window.addEventListener('pageshow',event=>{if(event.persisted) client?.resume({awayMs:Infinity});});
+  // Repaint visible room cards once a theme font that they wait on arrives.
+  let fontRepaint=0;
+  onThemeFontsChange(()=>{
+    if(fontRepaint || !snapshot) return;
+    fontRepaint=requestAnimationFrame(()=>{fontRepaint=0;if(!snapshot) return;renderGallery();if($('#room-card-dialog').open) updateFullCard();if($('#room-review-dialog').open) renderReview();});
+  });
   const liveHelp=node('span','Tap or click a square when it happens. Only you mark your card.','room-live-help');
   liveHelp.hidden=true;$('.canvas-help').append(liveHelp);
   const own=()=>ownPlayer(snapshot);

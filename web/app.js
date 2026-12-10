@@ -16,7 +16,7 @@ import {
   limitText,
 } from "./editor.js";
 import { getThemeOption, placeCardOverlays, themeOptions } from "./theme-options.js";
-import { loadThemeFonts } from "./theme-fonts.js";
+import { loadThemeFonts, ensureThemeFonts, onThemeFontsChange, prefetchThemeFonts } from "./theme-fonts.js";
 import { RoomEditorIsolation, patchRoomFields } from "./room-editor.js";
 import { EditHistory } from "./edit-history.js";
 import { createSolo, toggleSolo, readSolo } from "./solo-play.js";
@@ -38,10 +38,12 @@ let state = emptyDraft(),
   previewStamp,
   pendingAction,
   cellIndex = 0,
-  roomHooks = null;
+  roomHooks = null,
+  readyImage = null;
 const history = new EditHistory();
 mountDialogViewport();
 mountUiThemes();
+loadThemeFonts(); // before the first render, so CSS faces register as they arrive
 const uiMotion = mountUIMotion();
 try {
   const raw = localStorage.getItem(key);
@@ -185,6 +187,10 @@ function updateMeta() {
     state.cells.filter((s, i) => i !== center() && s.trim()).length < 2;
 
   $("#download").disabled = filled === 0;
+  if (readyImage && readyImage.stamp !== JSON.stringify(state)) {
+    readyImage = null;
+    $("#download span").textContent = "Download image";
+  }
   $("#save-card").disabled = soloActive || !hasContent(state);
   $("#print").disabled = filled === 0;
   updateHistoryControls();
@@ -768,12 +774,47 @@ $("#cell-dialog").addEventListener("close", () => {
   square?.focus({preventScroll:true});
   if(state.cells[cellIndex]?.trim())uiMotion.play(square,'square-done');
 });
+// Phones get the share sheet (Save Image, Photos, any chat app); in-app
+// browsers often ignore <a download>. Desktops keep a normal file download.
+const sharesFiles = (file) =>
+  matchMedia("(pointer: coarse)").matches && !!navigator.canShare?.({ files: [file] });
+async function deliverImage(blob, name) {
+  const file = typeof File === "function" ? new File([blob], name, { type: "image/png" }) : null;
+  if (file && sharesFiles(file)) {
+    try {
+      await navigator.share({ files: [file], title: state.title || "Bingo card" });
+      return "shared";
+    } catch (error) {
+      if (error?.name === "AbortError") return "cancelled";
+      // Preparing the image can outlast the tap's permission. Keep it ready so
+      // the next tap shares instantly from a fresh gesture.
+      if (error?.name === "NotAllowedError") {
+        readyImage = { blob, name, file, stamp: JSON.stringify(state) };
+        return "needs-tap";
+      }
+    }
+  }
+  downloadBlob(blob, name);
+  return "downloaded";
+}
 $("#download").addEventListener("click", async () => {
   const button = $("#download"),
     label = button.querySelector("span");
+  if (readyImage && readyImage.stamp === JSON.stringify(state)) {
+    const { file } = readyImage;
+    readyImage = null;
+    label.textContent = "Download image";
+    navigator.share({ files: [file], title: state.title || "Bingo card" }).catch((error) => {
+      if (error?.name !== "AbortError") downloadBlob(file, file.name);
+    });
+    return;
+  }
+  readyImage = null;
   button.disabled = true;
   label.textContent = "Preparing…";
+  let outcome;
   try {
+    await ensureThemeFonts();
     const { image, url } = await svgImage();
     try {
       const canvas = document.createElement("canvas");
@@ -785,15 +826,16 @@ $("#download").addEventListener("click", async () => {
         canvas.toBlob(resolve, "image/png"),
       );
       if (!blob) throw new Error("Could not make the image. Try Print / PDF.");
-      downloadBlob(blob, exportFilename(state.title));
-      toast("Image saved. Ready for the group chat.");
+      outcome = await deliverImage(blob, exportFilename(state.title));
+      if (outcome === "downloaded") toast("Image saved. Ready for the group chat.");
+      else if (outcome === "needs-tap") toast("Your image is ready. Tap Share image to save or send it.");
     } finally {
       URL.revokeObjectURL(url);
     }
   } catch (error) {
     toast(error.message);
   } finally {
-    label.textContent = "Download image";
+    label.textContent = outcome === "needs-tap" ? "Share image" : "Download image";
     updateMeta();
   }
 });
@@ -802,8 +844,9 @@ function preparePrint() {
   $("#print-target").replaceChildren(createCardNode("print", { credit: true }));
 }
 window.addEventListener("beforeprint", preparePrint);
-$("#print").addEventListener("click", () => {
+$("#print").addEventListener("click", async () => {
   try {
+    await ensureThemeFonts();
     preparePrint();
     window.print();
   } catch (error) {
@@ -851,12 +894,19 @@ $('#solo-edit').addEventListener('click', () => { leaveSolo(); $('#play-solo').f
 $('#solo-reset').addEventListener('click', () => confirmAction('Reset marks?', 'This clears solo marks on this card.', 'Reset marks', () => { solo=createSolo(state); persistSolo(); previewStamp=null; render(); $('#solo-reset').focus({preventScroll:true}); }));
 const savedCards=mountSavedCards({getDraft:()=>parseDraft(state),replace:apply,inRoom:()=>!!roomHooks || soloActive,confirm:confirmAction,notify:toast});
 render();
-loadThemeFonts()
-  .then(() => requestAnimationFrame(fitAll))
-  .catch(() => {
-    // Outlined export/preview artwork does not depend on editable-field fonts.
-    console.warn("Theme editing fonts unavailable; using system fallbacks.");
+// Theme fonts stream in after first paint. Repaint artwork as each face lands
+// (batched to one frame), and refit editable text when CSS faces finish.
+let fontRepaint = 0;
+onThemeFontsChange(() => {
+  if (fontRepaint) return;
+  fontRepaint = requestAnimationFrame(() => {
+    fontRepaint = 0;
+    previewStamp = null;
+    paintPreview();
   });
+});
+document.fonts?.addEventListener?.("loadingdone", () => requestAnimationFrame(fitAll));
+prefetchThemeFonts();
 if (!storageOK)
   $("#save-status").textContent = "Storage unavailable; export before leaving";
 
