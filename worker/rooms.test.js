@@ -933,7 +933,7 @@ describe("lifecycle and transport security", () => {
         .snapshot.players[0].online,
     ).toBe(false);
   });
-  it("enforces bounded auth attempts and per-session connection caps", async () => {
+  it("enforces bounded auth attempts and per-member connection caps", async () => {
     const a = await create();
     for (let i = 0; i < 20; i++)
       expect(
@@ -951,7 +951,7 @@ describe("lifecycle and transport security", () => {
       ).status,
     ).toBe(429);
     const sockets = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 3; i++) {
       const ws = await socket(a);
       await next(ws);
       sockets.push(ws);
@@ -1295,4 +1295,56 @@ it('retires an expired room on first access even if the alarm is late', async ()
   const stub = env.ROOMS.get(env.ROOMS.idFromName(a.code));
   await runInDurableObject(stub, inst => { const s = inst.load(); s.room.expiresAt = Date.now() - 1; inst.persist(s); });
   expect((await request('/' + a.code + '/info')).status).toBe(404);
+});
+
+describe("platform rate limiting and join flood caps", () => {
+  // Consume each body so afterEach eviction never waits on an open DO stream.
+  const post = async (path, body, bindings, ip = testIp) => {
+    const r = await worker.fetch(
+      new Request(origin + "/api/rooms" + path, {
+        method: "POST",
+        headers: { origin, "CF-Connecting-IP": ip, "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      { ...env, ...bindings },
+    );
+    return new Response(await r.arrayBuffer(), r);
+  };
+  const roomBody = (c) => ({ code: c, name: "Party", playerName: "Alice", size: 3, free: true, draft });
+
+  it("rejects creates when a Rate Limiting binding says no, before any room exists", async () => {
+    const keys = [];
+    const deny = { limit: async ({ key }) => (keys.push(key), { success: false }) };
+    const c = code();
+    const r = await post("", roomBody(c), { ROOM_CREATE_LIMIT: deny });
+    expect(r.status).toBe(429);
+    expect((await r.json()).error.code).toBe("rate_limited");
+    expect(keys).toEqual([`create:${testIp}`]);
+    expect((await request("/" + c + "/info")).status).toBe(404);
+  });
+
+  it("uses a shared key for the global create cap and per-IP keys for writes", async () => {
+    const keys = [];
+    const allow = { limit: async ({ key }) => (keys.push(key), { success: true }) };
+    const c = code();
+    expect((await post("", roomBody(c), { ROOM_CREATE_LIMIT: allow, ROOM_CREATE_GLOBAL_LIMIT: allow })).status).toBe(201);
+    expect(keys).toEqual([`create:${testIp}`, "all"]);
+    const denyWrites = { limit: async () => ({ success: false }) };
+    expect((await post("/" + c + "/join", { playerName: "Bob" }, { ROOM_WRITE_LIMIT: denyWrites })).status).toBe(429);
+  });
+
+  it("fails open if the limiter itself errors", async () => {
+    const broken = { limit: async () => { throw new Error("limiter down"); } };
+    expect((await post("", roomBody(code()), { ROOM_CREATE_LIMIT: broken })).status).toBe(201);
+  });
+
+  it("caps joins from one network per room without blocking other networks", async () => {
+    const a = await create();
+    const shared = crypto.randomUUID();
+    for (let i = 0; i < 20; i++)
+      expect((await post("/" + a.code + "/join", { playerName: "Guest " + i }, {}, shared)).status).toBe(200);
+    const blocked = await post("/" + a.code + "/join", { playerName: "Guest 20" }, {}, shared);
+    expect(blocked.status).toBe(429);
+    expect((await post("/" + a.code + "/join", { playerName: "Elsewhere" }, {}, crypto.randomUUID())).status).toBe(200);
+  });
 });

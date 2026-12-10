@@ -20,6 +20,9 @@ import {
 const SESSION_AGE = 90 * 24 * 60 * 60;
 // Rooms expire after 30 days without a create, join, recovery, live connection or applied command.
 const INACTIVITY_MS = 30 * 24 * 60 * 60 * 1000;
+// Live connections: a member may have a phone plus a couple of tabs open.
+const MAX_ROOM_SOCKETS = 90;
+const MAX_MEMBER_SOCKETS = 3;
 function token() {
   const b = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...b))
@@ -121,10 +124,15 @@ export class BingoRoom extends DurableObject {
         .map((a) => a.playerId),
     );
   }
-  view(s, id, closing) {
-    return snapshot(s, id, this.online(s, closing));
+  view(s, id, closing, online = this.online(s, closing)) {
+    return snapshot(s, id, online);
   }
+  // One presence scan and one serialized view per member per broadcast, shared
+  // by all of that member's sockets, so cost grows with members, not sockets².
   broadcast(s, achievement, closing) {
+    const online = this.online(s, closing),
+      views = new Map(),
+      extra = achievement ? JSON.stringify(achievement) : null;
     for (const ws of this.ctx.getWebSockets()) {
       if (ws === closing) continue;
       const a = ws.deserializeAttachment();
@@ -135,13 +143,16 @@ export class BingoRoom extends DurableObject {
         continue;
       }
       try {
-        ws.send(
-          JSON.stringify({
-            type: "snapshot",
-            snapshot: this.view(s, a.playerId, closing),
-          }),
-        );
-        if (achievement) ws.send(JSON.stringify(achievement));
+        if (!views.has(a.playerId))
+          views.set(
+            a.playerId,
+            JSON.stringify({
+              type: "snapshot",
+              snapshot: this.view(s, a.playerId, closing, online),
+            }),
+          );
+        ws.send(views.get(a.playerId));
+        if (extra) ws.send(extra);
       } catch {
         try {
           ws.close(1011, "Reconnect");
@@ -272,6 +283,12 @@ export class BingoRoom extends DurableObject {
       }
       if (request.method === "POST" && endpoint === "join") {
         this.limit("join", 40);
+        // One network cannot fill a room with throwaway members. Generous
+        // enough for a whole party joining from the same venue Wi-Fi.
+        this.limit(
+          "join-ip:" + (request.headers.get("CF-Connecting-IP") || "local"),
+          20,
+        );
         const input = await readBody(request);
         const id = crypto.randomUUID(),
           sessionToken = token(),
@@ -304,12 +321,12 @@ export class BingoRoom extends DurableObject {
           "upgrade_required",
           "Use a WebSocket upgrade.",
         );
+        const sockets = this.ctx.getWebSockets();
         requireThat(
-          this.ctx.getWebSockets().length < 120 &&
-            this.ctx
-              .getWebSockets()
-              .filter((w) => w.deserializeAttachment()?.hash === sh).length <
-              4,
+          sockets.length < MAX_ROOM_SOCKETS &&
+            sockets.filter(
+              (w) => w.deserializeAttachment()?.playerId === actor.playerId,
+            ).length < MAX_MEMBER_SOCKETS,
           429,
           "connection_limit",
           "Too many room connections.",

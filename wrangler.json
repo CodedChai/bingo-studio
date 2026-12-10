@@ -12,6 +12,12 @@
       }
     ]
   },
+  "services": [
+    {
+      "binding": "ROOMS_API",
+      "service": "bingo-studio-rooms"
+    }
+  ],
   "vars": {
     "ALLOWED_ORIGINS": "https://bingo-studio-adb.pages.dev"
   }

@@ -142,7 +142,29 @@ export async function readBody(request) {
     throw new RoomError(400, "invalid_json", "Use a valid JSON object.");
   }
 }
-// Bounded isolate-local limiter. Public rollout also needs a platform/WAF limit.
+// Cloudflare Rate Limiting bindings (worker/wrangler.jsonc). They count per
+// Cloudflare location across every isolate, so a flood cannot reach room
+// Durable Objects. Bindings are optional: local dev and tests skip them and
+// rely on the isolate-local limiter below.
+const PLATFORM_LIMITS = {
+  create: [["ROOM_CREATE_LIMIT", "ip"], ["ROOM_CREATE_GLOBAL_LIMIT", "all"]],
+  write: [["ROOM_WRITE_LIMIT", "ip"]],
+  read: [["ROOM_READ_LIMIT", "ip"]],
+};
+export async function platformAllows(env, kind, ip) {
+  for (const [name, scope] of PLATFORM_LIMITS[kind] || []) {
+    const limiter = env[name];
+    if (typeof limiter?.limit !== "function") continue;
+    try {
+      const { success } = await limiter.limit({ key: scope === "all" ? "all" : `${kind}:${ip}` });
+      if (!success) return false;
+    } catch {
+      // Fail open: a limiter outage must not take rooms down.
+    }
+  }
+  return true;
+}
+// Bounded isolate-local limiter: a second, cheap layer and the only one locally.
 export class RateLimiter {
   constructor(maxKeys = 4096) {
     this.buckets = new Map();
@@ -189,13 +211,10 @@ export async function routeRoomRequest(request, env) {
       "Room endpoint not found.",
     );
     const ip = request.headers.get("CF-Connecting-IP") || "local";
+    const kind = isCreate ? "create" : request.method === "GET" ? "read" : "write";
     requireThat(
-      edgeRates.allow(
-        ip +
-          ":" +
-          (isCreate ? "create" : request.method === "GET" ? "read" : "write"),
-        isCreate ? 10 : request.method === "GET" ? 180 : 120,
-      ),
+      edgeRates.allow(ip + ":" + kind, isCreate ? 10 : kind === "read" ? 180 : 120) &&
+        (await platformAllows(env, kind, ip)),
       429,
       "rate_limited",
       "Too many room requests. Try again shortly.",
