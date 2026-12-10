@@ -8,15 +8,15 @@ const clone = value => JSON.parse(JSON.stringify(value));
 const blank = (size,free,theme='ink') => ({title:'',size,free,theme,cells:Array(size*size).fill('')});
 const node = (tag,text,className) => {const el=document.createElement(tag);if(text!==undefined) el.textContent=text;if(className) el.className=className;return el;};
 function showError(selector,error) {const el=$(selector);el.textContent=error?.message || String(error || '');el.hidden=!error;}
-function svgNode(card,prefix) {
-  const parsed=new DOMParser().parseFromString(markedCardSVG(card,{prefix}),'image/svg+xml');
+function svgNode(card,prefix,seed) {
+  const parsed=new DOMParser().parseFromString(markedCardSVG(card,{prefix,seed}),'image/svg+xml');
   if(parsed.querySelector('parsererror')) throw new Error('Card artwork could not be rendered.');
   return document.importNode(parsed.documentElement,true);
 }
-function renderArt(target,card,prefix) {
-  const stamp=JSON.stringify(card);
+function renderArt(target,card,prefix,seed='') {
+  const stamp=JSON.stringify(card)+seed;
   if(target._roomStamp===stamp) return;
-  target.replaceChildren(svgNode(card,prefix));target._roomStamp=stamp;
+  target.replaceChildren(svgNode(card,prefix,seed));target._roomStamp=stamp;
 }
 function randomCode() {
   const bytes=globalThis.crypto.getRandomValues(new Uint8Array(6));
@@ -155,7 +155,7 @@ export function mountRooms(editor) {
       const card=player.card,progress=card?card.marks.filter((value,i)=>value && (card.draft.cells[i]?.trim() || (card.draft.free && card.draft.size%2 && i===Math.floor(card.draft.cells.length/2)))).length:0;
       entry.status.textContent=`${player.online?'Online':'Away'} · ${player.role==='spectator'?'Spectator':snapshot.room.phase==='lobby'?(player.ready?'Ready':'Editing'):`${progress} marked`}${card?.bingoAwarded?' · BINGO!':''}`;
       entry.button.hidden=!card;
-      if(card) {entry.button.setAttribute('aria-label',card.redacted?`View ${player.name}’s concealed card; filled and empty squares shown`:`View ${player.name}’s card, ${progress} marked`);renderArt(entry.art,card,entry.prefix);}
+      if(card) {entry.button.setAttribute('aria-label',card.redacted?`View ${player.name}’s concealed card; covered squares are filled, blank squares are empty`:`View ${player.name}’s card, ${progress} marked`);renderArt(entry.art,card,entry.prefix,player.id);}
     });
     galleries.forEach((entry,id)=>{if(!active.has(id)){entry.article.remove();galleries.delete(id);}});
   }
@@ -178,7 +178,7 @@ export function mountRooms(editor) {
   function updateFullCard() {
     const player=snapshot.players.find(p=>p.id===selectedPlayer);
     $('#room-card-name').textContent=player?`${player.name}’s card`:'Guest left the room';
-    if(player?.card) renderArt($('#room-card-view'),player.card,'full-card');else $('#room-card-view').replaceChildren();
+    if(player?.card) renderArt($('#room-card-view'),player.card,'full-card',player.id);else $('#room-card-view').replaceChildren();
   }
   function renderReview() {
     if(!sync.pending) {$('#room-review-dialog').close();return;}

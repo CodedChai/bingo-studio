@@ -75,3 +75,13 @@ test('independent artwork uses distinct ids for each presentation',()=>{
   assert.equal(new Set(allIds).size,allIds.length);
   for(const svg of outputs) assert.ok(svg.includes('url(#neon-glow) 🐈'));
 });
+test('concealed cards cover filled squares with stable, text-free covers and leave blanks bare',()=>{
+  const occupied=[true,false,true,true,false,true,true,true,false],draft={size:3,theme:'ink',free:false,title:'',cells:Array(9).fill('')};
+  const card={redacted:true,occupied,draft,marks:[]};
+  const a=markedCardSVG(card,{prefix:'a',seed:'p1'}),b=markedCardSVG(card,{prefix:'a',seed:'p1'});
+  assert.equal(a,b);
+  assert.equal((a.match(/data-cover="/g)||[]).length,occupied.filter(Boolean).length);
+  assert.doesNotMatch(a,/>Empty<|>Hidden<|•/);
+  assert.notEqual(a,markedCardSVG(card,{prefix:'a',seed:'p2'}));
+  assert.doesNotMatch(a,/<(?:script|foreignObject)\b|\bon\w+=/i);
+});
