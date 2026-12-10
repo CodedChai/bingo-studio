@@ -78,7 +78,7 @@ For long predictions, shorter wording stays more readable. The core export fits 
 
 ### Poster theme assets
 
-All theme code, four picker thumbnails, and third-party license notices are explicitly allowlisted in `scripts/build.mjs`. Font bytes are checked in as `web/theme-font-data.js`; normal builds never download or regenerate them. `scripts/prepare-theme-fonts.py` documents the pinned development-only subsetting procedure and original font sources. Font provenance and redistribution notices are published under `vendor/`; the exact source/checksum manifest is exported from `theme-font-data.js`.
+All theme code, four picker thumbnails, and third-party license notices are explicitly allowlisted in `scripts/build.mjs`. Font bytes are checked in as content-hashed files under `web/fonts/` (listed in `web/theme-font-manifest.js`) and load on demand, so the page never waits for them; normal builds never download or regenerate them. `scripts/prepare-theme-fonts.py` documents the pinned development-only subsetting procedure and original font sources. Font provenance and redistribution notices are published under `vendor/`; the exact source/checksum manifest is exported from `theme-font-manifest.js`.
 
 Latin poster text is converted to reusable SVG glyph paths. Unsupported Unicode remains escaped SVG text using the rasterizer's system fallback fonts; exact glyph availability therefore depends on the browser. Vector poster text in a PDF may not be selectable as ordinary text.
 

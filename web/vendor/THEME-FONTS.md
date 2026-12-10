@@ -1,6 +1,6 @@
 # Bingo Studio theme fonts
 
-The application ships actual subsetted TrueType bytes in `../theme-font-data.js`.
+The application ships actual subsetted TrueType files in `../fonts/`, fetched on demand.
 Both SVG outline generation and optional HTML `FontFace` registration consume
 these same bytes. There are no font URLs, CDNs, remote requests or runtime npm
 packages. Font parsing is synchronous and cached; exports do not wait for HTML
