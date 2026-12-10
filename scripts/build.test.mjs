@@ -51,7 +51,7 @@ test("fails before publishing if a generated asset is missing", async (t) => {
 });
 
 test("ships every room UI dependency without publishing Worker source or tests", () => {
-  for (const asset of ["draft-model.js", "room-client.js", "room-editor.js", "room-art.js", "room-motion.js", "rooms.js", "rooms.css"])
+  for (const asset of ["draft-model.js", "room-client.js", "room-editor.js", "room-art.js", "covers.js", "room-motion.js", "rooms.js", "rooms.css"])
     assert.ok(STATIC_FILES.includes(asset), `Missing room runtime asset: ${asset}`);
   assert.ok(STATIC_FILES.every(asset => !asset.startsWith("worker/") && !asset.startsWith("functions/") && !asset.endsWith(".test.js")));
 });

@@ -22,6 +22,7 @@ export const STATIC_FILES = Object.freeze([
   "room-client.js",
   "room-editor.js",
   "room-art.js",
+  "covers.js",
   "room-motion.js",
   "rooms.js",
   "rooms.css",
