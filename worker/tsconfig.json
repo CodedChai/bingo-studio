@@ -1,0 +1,11 @@
+// Room Worker, its Durable Object and the Pages Functions bridge.
+// Runtime and binding types come from `npm run types:worker` (wrangler types).
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["./worker-configuration.d.ts"],
+    "noEmit": true
+  },
+  "include": ["./**/*.ts", "../functions/**/*.ts"],
+  "exclude": ["./**/*.test.ts"]
+}

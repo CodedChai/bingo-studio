@@ -1,0 +1,13 @@
+// Browser app: type-checks web/ and emits plain ES modules to build/web/,
+// which scripts/build.mjs copies into dist/ through its allowlist.
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "rootDir": "web",
+    "outDir": "build/web",
+    "noEmitOnError": true
+  },
+  "include": ["web/**/*.ts"],
+  "exclude": ["web/**/*.test.ts"]
+}

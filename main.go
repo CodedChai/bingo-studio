@@ -13,7 +13,8 @@ import (
 	"time"
 )
 
-//go:embed web/*
+// Serves the built site (npm run build writes dist/ from web/, compiling TypeScript).
+//go:embed dist/*
 var embeddedWeb embed.FS
 
 func listenAddress() string {
@@ -93,7 +94,7 @@ func newHandler(files fs.FS) http.Handler {
 }
 
 func main() {
-	files, err := fs.Sub(embeddedWeb, "web")
+	files, err := fs.Sub(embeddedWeb, "dist")
 	if err != nil {
 		log.Fatal(err)
 	}

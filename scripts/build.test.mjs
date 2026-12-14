@@ -92,6 +92,23 @@ test("rejects symlinked output roots instead of writing outside dist", async (t)
   await assert.rejects(buildStatic(root), /symbolic|symlink/i);
 });
 
+test("ships compiled JavaScript for TypeScript sources and never the .ts files", async (t) => {
+  const root = await fixture(t);
+  await writeFile(join(root, "web", "core.ts"), "export const typed: number = 1;");
+  await mkdir(join(root, "build", "web"), { recursive: true });
+  await writeFile(join(root, "build", "web", "core.js"), "compiled:core.js");
+  await buildStatic(root);
+  assert.equal(await readFile(join(root, "dist", "core.js"), "utf8"), "compiled:core.js");
+  assert.equal(await readFile(join(root, "dist", "app.js"), "utf8"), "asset:app.js");
+  assert.ok(!(await readdir(join(root, "dist"))).includes("core.ts"));
+});
+
+test("fails if a TypeScript module was not compiled", async (t) => {
+  const root = await fixture(t);
+  await writeFile(join(root, "web", "core.ts"), "export const typed: number = 1;");
+  await assert.rejects(buildStatic(root), /missing|ENOENT|npm run build/i);
+});
+
 test("index.html modulepreloads exactly the app's static import graph", async () => {
   const web = new URL("../web/", import.meta.url);
   const seen = new Set(), graph = [];
@@ -99,11 +116,12 @@ test("index.html modulepreloads exactly the app's static import graph", async ()
     if (seen.has(file)) return;
     seen.add(file);
     const source = await readFile(new URL(file, web), "utf8");
-    for (const m of source.matchAll(/^\s*(?:import|export)\s[^;]*?from\s*["'](\.\/[^"']+)["']/gms))
+    // Type-only imports are erased by tsc, so they are not runtime dependencies.
+    for (const m of source.matchAll(/^\s*(?:import|export)\s(?!type\s)[^;]*?from\s*["'](\.\/[^"']+)["']/gms))
       await walk(new URL(m[1], new URL(file, web)).pathname.slice(web.pathname.length));
-    graph.push(file);
+    graph.push(file.replace(/\.ts$/, ".js"));
   }
-  await walk("app.js");
+  await walk("app.ts");
   const html = await readFile(new URL("index.html", web), "utf8");
   const preloaded = [...html.matchAll(/<link rel="modulepreload" href="\.\/([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(new Set(preloaded), new Set(graph.filter((f) => f !== "app.js")));

@@ -1,4 +1,5 @@
-import { mkdir, copyFile, readdir, lstat } from "node:fs/promises";
+import { mkdir, copyFile, readdir, lstat, rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 
@@ -71,17 +72,42 @@ export const STATIC_FILES = Object.freeze([
   "theme-art-shapes.js",
 ]);
 
+// Browser modules are written in TypeScript (web/*.ts). `npm run build` compiles them
+// into build/web/ with tsc first; a listed .js asset comes from there when its .ts
+// source exists, and from web/ otherwise (hand-written vendor code, generated files).
+export async function compileTypeScript(root) {
+  await rm(join(root, "build", "web"), { recursive: true, force: true });
+  execFileSync(process.execPath, [join(root, "node_modules", "typescript", "bin", "tsc"), "-p", join(root, "tsconfig.json")], { stdio: "inherit" });
+}
+
+async function exists(path) {
+  try {
+    await lstat(path);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
 export async function buildStatic(root) {
-  const source = join(root, "web"),
+  const web = join(root, "web"),
+    compiled = join(root, "build", "web"),
     output = join(root, "dist");
+  const origin = new Map();
+  for (const name of STATIC_FILES)
+    origin.set(name, name.endsWith(".js") && (await exists(join(web, name.slice(0, -3) + ".ts"))) ? compiled : web);
   // Validate the entire input/output plan before copying anything. Never ship tests,
   // credentials, preview source files, or an unnoticed stale output from another tool.
-  const sourceStat = await lstat(source);
-  if (sourceStat.isSymbolicLink())
-    throw new Error("Refusing symbolic link at web/ asset root.");
-  if (!sourceStat.isDirectory())
-    throw new Error("Missing web/ asset directory.");
+  for (const source of new Set(origin.values())) {
+    const sourceStat = await lstat(source);
+    if (sourceStat.isSymbolicLink())
+      throw new Error(`Refusing symbolic link at asset root ${source}.`);
+    if (!sourceStat.isDirectory())
+      throw new Error(`Missing asset directory ${source}. Run npm run build.`);
+  }
   for (const name of STATIC_FILES) {
+    const source = origin.get(name);
     const parts = name.split("/");
     for (let i = 0; i < parts.length; i++) {
       const stat = await lstat(join(source, ...parts.slice(0, i + 1)));
@@ -119,7 +145,7 @@ export async function buildStatic(root) {
   await inspectOutput(output);
   for (const name of STATIC_FILES) {
     await mkdir(dirname(join(output, name)), { recursive: true });
-    await copyFile(join(source, name), join(output, name));
+    await copyFile(join(origin.get(name), name), join(output, name));
   }
   return [...STATIC_FILES];
 }
@@ -128,9 +154,9 @@ if (
   process.argv[1] &&
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const files = await buildStatic(
-    fileURLToPath(new URL("../", import.meta.url)),
-  );
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  await compileTypeScript(root);
+  const files = await buildStatic(root);
   console.log(
     `Built ${files.length} allowlisted static assets in dist/. No backend, credentials, or source tests included.`,
   );

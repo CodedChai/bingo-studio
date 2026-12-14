@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [
     cloudflareTest({
-      main: "./worker/index.js",
+      main: "./worker/index.ts",
       miniflare: {
         compatibilityDate: "2026-12-05",
         durableObjects: { ROOMS: { className: "BingoRoom", useSQLite: true } },
@@ -14,5 +14,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ["worker/**/*.test.js"], fileParallelism: false },
+  test: { include: ["worker/**/*.test.ts"], fileParallelism: false },
 });

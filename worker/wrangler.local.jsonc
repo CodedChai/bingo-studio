@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "bingo-studio-rooms",
-  "main": "index.js",
+  "main": "index.ts",
   "compatibility_date": "2026-12-05",
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "BingoRoom" }],

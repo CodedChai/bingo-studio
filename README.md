@@ -2,14 +2,14 @@
 
 Make phrase-based prediction cards for gaming showcases, watch parties, and anything worth calling out. Edit the squares directly, or paste a whole list. Choose a 3×3, 4×4, or 5×5 card, shuffle, and download a PNG or use Print / Save as PDF.
 
-This is a **static, browser-only application**. No user accounts, backend API, remotely hosted fonts, runtime package installation, or build step are required to run the app. Wrangler is a development/deployment-only dependency. Poster typography uses a bundled OpenType.js parser and licensed, renamed subset fonts; their source notices are included in `web/vendor/`. Draft data stays in the browser; exporting does not upload the card. A hosted deployment serves the application files publicly unless you configure access restrictions, so do not mistake a hard-to-guess URL for access control.
+This is a **static, browser-only application**. No user accounts, backend API, remotely hosted fonts, runtime package installation, are required to run the app. The source is TypeScript (`web/*.ts`, `worker/*.ts`); `npm run build` compiles it with `tsc` and copies the allowlisted output to `dist/`. Wrangler is a development/deployment-only dependency. Poster typography uses a bundled OpenType.js parser and licensed, renamed subset fonts; their source notices are included in `web/vendor/`. Draft data stays in the browser; exporting does not upload the card. A hosted deployment serves the application files publicly unless you configure access restrictions, so do not mistake a hard-to-guess URL for access control.
 
 ## Run locally
 
-With Go 1.22 or newer:
+With Go 1.22 or newer and Node 22+ (`npm ci` once):
 
 ```sh
-go run .
+npm run dev   # builds dist/ (compiles web/*.ts) and serves it with Go
 ```
 
 Open <http://127.0.0.1:8085>. Or create the self-contained executable:
@@ -55,7 +55,7 @@ npx wrangler whoami
 npx wrangler pages deploy dist --project-name bingo-studio --branch main --commit-dirty=true
 ```
 
-Choose a different project name in the config and commands if needed. `wrangler.json` points at `dist/`. With Cloudflare Git integration, use framework **None**, build command `npm run build`, and output directory `dist`. The included `_headers` applies restrictive CSP and privacy/security headers. No dependency installation is needed for building; Wrangler is a deployment-only tool.
+Choose a different project name in the config and commands if needed. `wrangler.json` points at `dist/`. With Cloudflare Git integration, use framework **None**, build command `npm run build`, and output directory `dist`. The included `_headers` applies restrictive CSP and privacy/security headers. The build needs `npm ci` for the TypeScript compiler.
 
 If the deployment CLI needs reauthorization, use `npx wrangler login --device --scopes account:read user:read pages:write`. Complete its browser approval without sharing tokens in chat. Wrangler may warn that broader scopes are missing; those are deliberately excluded because this app needs only Pages deployment access. Verify the intended account before a deployment, and read back its production deployment and test the production URL afterward.
 
@@ -71,14 +71,14 @@ The same files also work on GitHub Pages or any ordinary static HTTPS host, incl
 - Shuffle; undo and redo; explicit confirmation before clearing or loading an example. Outside text fields, use Ctrl/Cmd+Shift+Z or Ctrl+Y to redo. Undo/redo history is session-local, holds up to 30 edits, and a genuine new edit clears redo history.
 - Draft autosave on this browser/device only. It does not sync across devices or players. Reloading preserves the draft; undo history is session-only.
 - Prefilled card links: `/#title=Oscars%202027&items=First%20square|Second%20square` opens that card in the editor (optional `size=3|4|5`, `free=1|0`, `theme=<id>`; query strings work too). Handy for sharing a template or for AI assistants building a card for someone. If the visitor already has a draft, they confirm first and can undo.
-- Save a 1600×1900 PNG for sharing, or Print / PDF for a single A4/Letter-safe card. Empty squares remain empty. Downloads and prints carry the site address small in the footer (`SITE_HOST` in `web/core.js`; update it with the CSP and `robots.txt`/`sitemap.xml`/OG tags if the domain changes). Your browser may add print headers/footers; switch them off in the print dialog if enabled.
+- Save a 1600×1900 PNG for sharing, or Print / PDF for a single A4/Letter-safe card. Empty squares remain empty. Downloads and prints carry the site address small in the footer (`SITE_HOST` in `web/core.ts`; update it with the CSP and `robots.txt`/`sitemap.xml`/OG tags if the domain changes). Your browser may add print headers/footers; switch them off in the print dialog if enabled.
 - Keyboard labels/focus styles, native modal dialogs with focus trapping and selection restoration, reduced-motion support, and no cookies or cross-site tracking. The hosted site uses [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) (cookieless page-view counts, enabled in the Pages project's Metrics tab and injected by Cloudflare at deploy); the CSP allows its beacon script from `static.cloudflareinsights.com` and it reports to the same origin. Card contents are never sent anywhere.
 
 For long predictions, shorter wording stays more readable. The core export fits up to 200 characters per square.
 
 ### Poster theme assets
 
-All theme code, four picker thumbnails, and third-party license notices are explicitly allowlisted in `scripts/build.mjs`. Font bytes are checked in as content-hashed files under `web/fonts/` (listed in `web/theme-font-manifest.js`) and load on demand, so the page never waits for them; normal builds never download or regenerate them. `scripts/prepare-theme-fonts.py` documents the pinned development-only subsetting procedure and original font sources. Font provenance and redistribution notices are published under `vendor/`; the exact source/checksum manifest is exported from `theme-font-manifest.js`.
+All theme code, four picker thumbnails, and third-party license notices are explicitly allowlisted in `scripts/build.mjs`. Font bytes are checked in as content-hashed files under `web/fonts/` (listed in `web/theme-font-manifest.ts`) and load on demand, so the page never waits for them; normal builds never download or regenerate them. `scripts/prepare-theme-fonts.py` documents the pinned development-only subsetting procedure and original font sources. Font provenance and redistribution notices are published under `vendor/`; the exact source/checksum manifest is exported from `theme-font-manifest.js`.
 
 Latin poster text is converted to reusable SVG glyph paths. Unsupported Unicode remains escaped SVG text using the rasterizer's system fallback fonts; exact glyph availability therefore depends on the browser. Vector poster text in a PDF may not be selectable as ordinary text.
 
@@ -87,10 +87,12 @@ Latin poster text is converted to reusable SVG glyph paths. Unsupported Unicode 
 Install the pinned development dependencies with Node 22+ (`npm ci`), then run:
 
 ```sh
+npm run typecheck        # strict tsc over web/, worker/ and functions/
 npm test                 # renderer, editor, transport/policy and packaging behavior
 npm run test:rooms       # real workerd/SQLite/WebSocket runtime behavior
 npm run test:e2e         # isolated Chromium guests against real local Pages + Worker
 
+npm run build            # go test/vet embed dist/, so build first
 go test ./...
 go vet ./...
 ```
@@ -107,7 +109,7 @@ Coverage includes all seven theme downloads, native A4/Letter printing, isolated
 
 ## Core module contract
 
-`web/core.js` is an ES module that exports:
+`web/core.ts` is an ES module that exports:
 
 - `emptyDraft()` and `parseDraft(value)`: independent normalized `{title, size, theme, free, cells}` objects. Parsing accepts an object or saved JSON; invalid values fall back to defaults. Defaults: empty title, 5×5, `ink`, no free square, 25 empty cells. Title is limited to 100 Unicode code points, each cell to 200. Cell text and order are preserved.
 - `normalizeList(text)`: split by newlines, trim, remove blank lines and case-insensitive duplicates, limit to 500 unique phrases of 200 code points each.
@@ -143,7 +145,7 @@ The host controls joining, start/finish, reset, removal, transfer and deletion. 
 
 During the lobby, each player can see their own card; other cards show only filled or empty squares, including for the host and spectators. Ready does not reveal predictions. Starting reveals all cards, and returning to the lobby conceals them again (although players may remember a previous round).
 
-The backend is `worker/index.js` (`BingoRoom`, one SQLite-backed Durable Object per room). `functions/api/rooms/[[path]].js` is the same-origin Pages bridge; renderer code/fonts are not imported into the backend. Request preparation is bounded to 32 KiB with a five-second body deadline; after asynchronous preparation, state/access is freshly reloaded and changes are persisted synchronously before acknowledgements. Pending edits and conflicts must be resolved explicitly, not silently rebased across devices or round changes.
+The backend is `worker/index.ts` (`BingoRoom`, one SQLite-backed Durable Object per room). `functions/api/rooms/[[path]].ts` is the same-origin Pages bridge; renderer code/fonts are not imported into the backend. Request preparation is bounded to 32 KiB with a five-second body deadline; after asynchronous preparation, state/access is freshly reloaded and changes are persisted synchronously before acknowledgements. Pending edits and conflicts must be resolved explicitly, not silently rebased across devices or round changes.
 
 Local full-stack preview:
 

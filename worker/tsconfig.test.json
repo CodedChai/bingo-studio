@@ -1,0 +1,11 @@
+// Worker integration tests (vitest + @cloudflare/vitest-plugin). Response
+// bodies are asserted structurally, so implicit `any` is allowed here only.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["./worker-configuration.d.ts", "@cloudflare/vitest-plugin/types"],
+    "noImplicitAny": false
+  },
+  "include": ["./**/*.ts", "../functions/**/*.ts"],
+  "exclude": []
+}
