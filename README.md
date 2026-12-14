@@ -88,7 +88,8 @@ Install the pinned development dependencies with Node 22+ (`npm ci`), then run:
 
 ```sh
 npm run typecheck        # strict tsc over web/, worker/ and functions/
-npm test                 # renderer, editor, transport/policy and packaging behavior
+npm test                 # renderer, editor, transport/policy and packaging behavior,
+                         # plus fast-check property tests (web/*.property.test.ts)
 npm run test:rooms       # real workerd/SQLite/WebSocket runtime behavior
 npm run test:e2e         # isolated Chromium guests against real local Pages + Worker
 
