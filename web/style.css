@@ -1417,3 +1417,16 @@
 .solo-playing .workspace { display: block; max-width: 800px; margin: 24px auto; }
 .solo-playing #solo-panel h2 { margin: 0 0 6px; font-size: 1.3rem; }
 .solo-playing .export-bar { justify-content: flex-end; }
+
+/* Outside @layer on purpose: browsers below the baseline drop layered rules. */
+.browser-warning {
+  position: relative;
+  z-index: 1000;
+  margin: 0;
+  padding: 14px 20px;
+  background: #fff0b7;
+  color: #1d1b16;
+  font: 600 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+  border-bottom: 2px solid #b3261e;
+}

@@ -167,5 +167,9 @@ body:has(#room-shell:not([hidden])) main { padding-top: 22px; }
 .room-standings p { margin: .25rem 0; }
 .room-standings ol { display: flex; flex-wrap: wrap; gap: .35rem 1rem; list-style: none; padding: 0; margin: .35rem 0 0; overflow-wrap: anywhere; }
 @media (max-width: 740px) {
-  .room-standings { margin: .5rem 0; padding: .5rem 1rem; }
+  /* Heading and status share one line on phones so the live card stays near the top. */
+  .room-standings { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin: .5rem 0; padding: .5rem 1rem; }
+  .room-standings h2, .room-standings p { margin: 0; }
+  .room-standings ol { flex-basis: 100%; }
+  .room-standings ol:empty { display: none; }
 }

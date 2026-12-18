@@ -43,15 +43,38 @@ export function requireThat(
 function bad(ok: unknown, message: string): asserts ok {
   requireThat(ok, 400, "invalid_command", message);
 }
+// Characters that are invisible or reorder text: bidi embeddings, overrides and
+// isolates, directional marks, zero-width space, word joiner and other invisible
+// operators, soft hyphen, BOM, Hangul and Mongolian fillers, interlinear
+// annotation marks and tag characters. They let a name look like another
+// player's or flip the text around it, so names and room titles reject them.
+const HIDDEN_CHARS =
+  /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}]/u;
+// ZWNJ and ZWJ shape Persian and Indic words and join emoji sequences, so they
+// are allowed only between two visible characters, never at an edge, beside a
+// space or doubled up.
+const LOOSE_JOINER = /(?:^|[\s\u200c\u200d])[\u200c\u200d]|[\u200c\u200d](?:$|[\s\u200c\u200d])/u;
 export function label(value: unknown, max: number, field: string): string {
+  bad(typeof value === "string", `Invalid ${field}.`);
+  const raw = value.normalize("NFC").trim();
+  bad(!/[\u0000-\u001f\u007f-\u009f]/u.test(raw), `Invalid ${field}.`);
+  // Checked before spaces are collapsed: \s also matches U+FEFF and U+2028.
   bad(
-    typeof value === "string" &&
-      value.trim().length > 0 &&
-      Array.from(value).length <= max &&
-      !/[\u0000-\u001f\u007f]/u.test(value),
-    `Invalid ${field}.`,
+    !HIDDEN_CHARS.test(raw) && !LOOSE_JOINER.test(raw),
+    `The ${field} can't include hidden or text-direction characters.`,
   );
-  return value.trim();
+  const text = raw.replace(/\s+/gu, " ");
+  bad(text.length > 0 && Array.from(text).length <= max, `Invalid ${field}.`);
+  return text;
+}
+// Two names that render the same must not both join: compare after
+// compatibility folding, case folding and dropping joiners.
+export function nameKey(name: string): string {
+  return name
+    .normalize("NFKC")
+    .replace(/[\u200c\u200d]/gu, "")
+    .toLocaleLowerCase("und")
+    .replace(/\s+/gu, " ");
 }
 export function checkedDraft(
   draft: unknown,
@@ -125,7 +148,7 @@ export function joinRoom(s: RoomState, body: unknown, id: string): string {
   );
   const name = label(input.playerName, 40, "player name");
   requireThat(
-    !s.players.some((p) => p.name.toLowerCase() === name.toLowerCase()),
+    !s.players.some((p) => nameKey(p.name) === nameKey(name)),
     409,
     "name_taken",
     "That name is already in use. Use another name or your private recovery link.",

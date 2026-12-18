@@ -319,3 +319,43 @@ test('lobby snapshots conceal other cards while preserving occupancy and reveal 
   applyCommand(s, 'alice', cmd(s, 'set_phase', { phase: 'lobby', confirmReset: true }));
   assert.ok(!JSON.stringify(snapshot(s, 'watcher')).includes('secret'));
 });
+test("names reject hidden and text-direction characters", () => {
+  for (const bad of [
+    "Bob\u202Eevil", // right-to-left override
+    "\u2067Bob\u2069", // isolates
+    "Bo\u200Bb", // zero-width space
+    "Bob\u200F", // right-to-left mark
+    "Bo\uFEFFb", // byte order mark
+    "Bo\u00ADb", // soft hyphen
+    "\u3164", // Hangul filler, renders blank
+    "Bob\u200D", // trailing joiner
+    "Bo\u200C\u200Cb", // doubled joiner
+    "Bob\u0085", // C1 control
+  ]) {
+    const s = setup();
+    assert.throws(() => joinRoom(s, { playerName: bad }, "x"), /invalid_command|Invalid|hidden/, JSON.stringify(bad));
+  }
+  assert.throws(
+    () => createRoom({ code: "TEST2", name: "Party\u202E", playerName: "Alice", size: 3, free: true, draft }, "alice"),
+    /text-direction/,
+  );
+});
+test("names keep real emoji sequences and joiners inside words", () => {
+  const s = setup();
+  joinRoom(s, { playerName: "👩‍👩‍👧 Fam" }, "fam");
+  joinRoom(s, { playerName: "می\u200Cخواهم" }, "fa");
+  joinRoom(s, { playerName: "  Café   Crew  " }, "cafe");
+  const names = s.players.map((p) => p.name);
+  assert.ok(names.includes("👩‍👩‍👧 Fam"));
+  assert.ok(names.includes("می\u200Cخواهم"));
+  assert.ok(names.includes("Café Crew"));
+});
+test("lookalike names count as taken", () => {
+  for (const twin of ["ALICE", "Ａｌｉｃｅ", "Alice".normalize("NFD"), "A\u200Dlice"]) {
+    const s = setup();
+    assert.throws(() => joinRoom(s, { playerName: twin }, "twin"), /already in use/, JSON.stringify(twin));
+  }
+  const s = setup();
+  joinRoom(s, { playerName: "Cafe\u0301" }, "a");
+  assert.throws(() => joinRoom(s, { playerName: "Café" }, "b"), /already in use/);
+});

@@ -28,6 +28,12 @@ async function deleteRoom(p) {
   }
 }
 
+// Concealed lobby cards draw a cover sticker over each filled square and leave
+// the square's own text empty, so no prediction reaches the page.
+async function expectConcealed(card) {
+  await expect(card.locator('[data-cell="0"]')).toHaveText('');
+  await expect(card.locator('[data-cover]')).not.toHaveCount(0);
+}
 test('lobby conceals other cards and reveals them live without reload', async ({browser,baseURL}) => {
   test.setTimeout(120000);
   const guests=[]; let host;
@@ -50,10 +56,11 @@ test('lobby conceals other cards and reveals them live without reload', async ({
     await q.locator('#room-ready').click();
     await expect(p.locator('.room-player').filter({hasText:'Guest'})).toContainText('Ready');
     await expect(p.locator('body')).not.toContainText('Guest secret PQ92');
-    await expect(p.locator('.room-player').filter({hasText:'Guest'}).locator('[data-cell="0"]')).toHaveText('Hidden');
+    await expectConcealed(p.locator('.room-player').filter({hasText:'Guest'}));
     await q.setViewportSize({width:390,height:844});
     const hostCard=q.locator('.room-player').filter({hasText:'Host'});
-    await expect(hostCard).toContainText('Hidden'); await expect(hostCard).toContainText('Empty');
+    await expectConcealed(hostCard); await expect(hostCard).toContainText('Hidden until start');
+    await expect(hostCard.getByRole('button')).toHaveAttribute('aria-label',/blank squares are empty/);
     await expect(q.locator('body')).not.toContainText('Unique secret prediction ZQ41');
     expect(payloads.join('\n')).not.toContain('Unique secret prediction ZQ41');
     await hostCard.getByRole('button').click(); await expect(q.locator('#room-card-dialog')).toContainText('Hidden');
@@ -74,10 +81,9 @@ test('lobby conceals other cards and reveals them live without reload', async ({
     await watcher.page.reload(); await expect(watcher.page.locator('#room-shell')).toBeVisible();
     await p.locator('#room-reset').click(); await p.locator('#confirm-action').click();
     await expect(q.locator('#room-code')).toContainText('LOBBY');
-    await expect(hostCard.locator('[data-cell="0"]')).toHaveText('Hidden');
-    await expect(hostCard).toContainText('Hidden');
+    await expectConcealed(hostCard);
     await expect(watcher.page.locator('#room-code')).toContainText('LOBBY');
-    await expect(watcher.page.locator('.room-player').filter({hasText:'Host'}).locator('[data-cell="0"]')).toHaveText('Hidden');
+    await expectConcealed(watcher.page.locator('.room-player').filter({hasText:'Host'}));
     const resetSnapshot=resetFrames.map(frame=>{try{return JSON.parse(frame)}catch{return null}}).find(frame=>frame?.snapshot?.room?.phase==='lobby');
     expect(resetSnapshot).toBeTruthy(); expect(JSON.stringify(resetSnapshot)).not.toContain('Unique secret prediction ZQ41');
   } finally {if(host) await deleteRoom(host.page).catch(()=>{}); for(const g of guests) await g.context.close();}

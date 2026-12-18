@@ -57,3 +57,12 @@ test('local only: valid create and join roundtrip', async ({browser,baseURL}) =>
     await host.close(); await guest.close();
   }
 });
+
+test('names with hidden or text-direction characters are refused with a clear message', async ({page,baseURL}) => {
+  test.skip(!['localhost','127.0.0.1','::1'].includes(new URL(baseURL).hostname), 'Create requests are restricted to loopback.');
+  await open(page);
+  await page.locator('#room-entry-player').fill('Host\u202Egnp.exe'); await page.locator('#room-entry-name').fill('Bidi check');
+  await page.locator('#room-entry-submit').click();
+  await expect(page.locator('#room-entry-error')).toContainText("can't include hidden or text-direction characters");
+  await expect(page.locator('#room-access')).toBeHidden();
+});

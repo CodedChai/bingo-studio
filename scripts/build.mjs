@@ -18,6 +18,7 @@ export const STATIC_FILES = Object.freeze([
   "ui-themes.css",
   "ui-themes.js",
   "ui-theme-boot.js",
+  "browser-check.js",
   "core.js",
   "draft-model.js",
   "editor.js",
